@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Icon } from '@/components/icons/icon';
+import { Icon } from '@/components/shared/icon';
 
 export function AuthPanel({ register = false }: { register?: boolean }) {
     return (

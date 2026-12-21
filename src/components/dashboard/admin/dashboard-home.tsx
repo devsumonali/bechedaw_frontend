@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Icon } from "@/components/icons/icon";
+import { Icon } from "@/components/shared/icon";
 
 const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 type DashboardData = { counts: Record<string, number>; pendingSellers: number; pendingListings: number; recentUsers: Array<Record<string, unknown>> };

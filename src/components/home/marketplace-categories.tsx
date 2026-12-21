@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon } from "@/components/icons/icon";
+import { Icon } from "@/components/shared/icon";
 
 export type MarketplaceCategory = { name: string; count: number; image: string };
 

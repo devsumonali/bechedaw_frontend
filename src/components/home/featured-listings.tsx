@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Icon } from "@/components/icons/icon";
+import { Icon } from "@/components/shared/icon";
 
 export type Listing = { id: string; name: string; description: string; category: string; price: number; previousPrice: number; location: string; image: string; condition: string; rating: string; featured?: boolean };
 

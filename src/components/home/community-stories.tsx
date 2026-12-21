@@ -1,4 +1,4 @@
-import { Icon } from "@/components/icons/icon";
+import { Icon } from "@/components/shared/icon";
 
 export type CommunityStory = { quote: string; initials: string; name: string; city: string; role: string };
 

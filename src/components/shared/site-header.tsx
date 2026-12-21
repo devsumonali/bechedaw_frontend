@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Icon } from "@/components/icons/icon";
+import { Icon } from "@/components/shared/icon";
 
 const links = [
   ["Home", "#top"], ["Browse Listings", "#featured"], ["Categories", "#categories"], ["About Us", "#why-bechedaw"], ["Contact", "#footer"],

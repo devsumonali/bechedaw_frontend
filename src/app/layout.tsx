@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { SiteShell } from "@/components/site-shell/site-shell";
+import { SiteShell } from "@/components/shared/site-shell";
 
 export const metadata: Metadata = {
   title: "Bechedaw.com — Community Buy & Sell Marketplace in Bangladesh",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon } from "@/components/icons/icon";
+import { Icon } from "@/components/shared/icon";
 
 export function AiShopping() {
   return <section className="overflow-hidden bg-gradient-to-br from-soft-mint via-light-green-surface to-white-surface py-2xl lg:py-section"><div className="mx-auto grid max-w-container-max items-center gap-2xl px-lg lg:grid-cols-2 lg:px-xl"><div className="flex flex-col items-start gap-md"><span className="rounded-full bg-white-surface px-md py-xs font-label text-label-md font-semibold text-primary">SMART DISCOVERY</span><h2 className="font-headline text-headline-md-mobile text-primary-text lg:text-headline-md">Meet Your Smart Shopping Companion.</h2><p className="font-body text-body-lg text-body-muted">Tell us what you need. Our AI assistant helps you discover products that match your budget and preferences across Bangladesh.</p><Link href="/ai-assistant" className="flex h-14 items-center justify-center gap-sm rounded-btn bg-gradient-to-r from-primary to-primary-hover px-xl font-label text-label-lg text-white shadow-[0_10px_24px_rgba(22,133,107,0.2)] transition-all hover:from-primary-hover hover:to-primary">Try AI Assistant<Icon name="arrow" className="size-4"/></Link></div>

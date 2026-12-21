@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AiShopping } from "@/components/ai-shopping/ai-shopping";
-import { BuyingSteps } from "@/components/buying-steps/buying-steps";
-import { CommunityStories, type CommunityStory } from "@/components/community-stories/community-stories";
-import { FeaturedListings, starterListings, type Listing } from "@/components/featured-listings/featured-listings";
-import { HomeHero } from "@/components/home-hero/home-hero";
-import { MarketplaceCategories, starterCategories, type MarketplaceCategory } from "@/components/marketplace-categories/marketplace-categories";
-import { MarketplaceCta } from "@/components/marketplace-cta/marketplace-cta";
-import { SellerPromo } from "@/components/seller-promo/seller-promo";
-import { TrustIndicators } from "@/components/trust-indicators/trust-indicators";
-import { WhyBechedaw } from "@/components/why-bechedaw/why-bechedaw";
+import { AiShopping } from "@/components/home/ai-shopping";
+import { BuyingSteps } from "@/components/home/buying-steps";
+import { CommunityStories, type CommunityStory } from "@/components/home/community-stories";
+import { FeaturedListings, starterListings, type Listing } from "@/components/home/featured-listings";
+import { HomeHero } from "@/components/home/home-hero";
+import { MarketplaceCategories, starterCategories, type MarketplaceCategory } from "@/components/home/marketplace-categories";
+import { MarketplaceCta } from "@/components/home/marketplace-cta";
+import { SellerPromo } from "@/components/home/seller-promo";
+import { TrustIndicators } from "@/components/home/trust-indicators";
+import { WhyBechedaw } from "@/components/home/why-bechedaw";
 
 export function HomePage() {
   const [listings,setListings]=useState(starterListings);

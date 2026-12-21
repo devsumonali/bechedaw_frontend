@@ -1,4 +1,4 @@
-import { Icon } from "@/components/icons/icon";
+import { Icon } from "@/components/shared/icon";
 
 const steps = [
   ["01", "Create Your Account", "Sign up as a buyer or apply for NID-verified seller status in minutes.", "user"],

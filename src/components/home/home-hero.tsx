@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Icon } from "@/components/icons/icon";
+import { Icon } from "@/components/shared/icon";
 
 export function HomeHero({ onSearch }: { onSearch: (query: string, category: string) => void }) {
   return <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_right,#E9F5EF_0%,#FFF9F1_52%,#FCEFE8_100%)] py-2xl lg:py-section" id="top">

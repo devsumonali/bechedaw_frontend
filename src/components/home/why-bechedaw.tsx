@@ -1,4 +1,4 @@
-import { Icon } from "@/components/icons/icon";
+import { Icon } from "@/components/shared/icon";
 
 const reasons = [
   ["user", "Verified Sellers", "Every seller submits NID documentation and business details for manual admin approval, keeping scammers out of your feed."],
