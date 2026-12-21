@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { AuthPanel } from '@/auth/AuthPanel';
+import { AuthPanel } from '@/(auth)/auth/AuthPanel';
 import { Icon } from '@/components/shared/icon';
 import { getCurrentSession, signInWithEmail, signInWithGoogle } from '@/services/authService';
 
@@ -16,7 +16,11 @@ export function LoginForm() {
         setError('');
         const form = new FormData(event.currentTarget);
         try {
-            await signInWithEmail(String(form.get('email')), String(form.get('password')), form.get('remember') === 'on');
+            await signInWithEmail(
+                String(form.get('email')),
+                String(form.get('password')),
+                form.get('remember') === 'on',
+            );
             const session = await getCurrentSession();
             const role = session?.user?.role;
             window.location.assign(
@@ -113,7 +117,26 @@ export function LoginForm() {
                         or
                         <span className="h-px flex-1 bg-border-subtle" />
                     </div>
-                    <button type="button" onClick={async () => { try { const data = await signInWithGoogle(`${window.location.origin}/dashboard/buyer`); if (data.url) window.location.assign(data.url); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Google sign-in is not configured.'); } }} className="flex h-10 w-full items-center justify-center gap-2 rounded-btn border border-border-subtle font-label text-label-md text-primary-text hover:bg-main-background"><span className="font-bold text-primary">◎</span>Continue with Google</button>
+                    <button
+                        type="button"
+                        onClick={async () => {
+                            try {
+                                const data = await signInWithGoogle(
+                                    `${window.location.origin}/dashboard/buyer`,
+                                );
+                                if (data.url) window.location.assign(data.url);
+                            } catch (cause) {
+                                setError(
+                                    cause instanceof Error
+                                        ? cause.message
+                                        : 'Google sign-in is not configured.',
+                                );
+                            }
+                        }}
+                        className="flex h-10 w-full items-center justify-center gap-2 rounded-btn border border-border-subtle font-label text-label-md text-primary-text hover:bg-main-background"
+                    >
+                        <span className="font-bold text-primary">◎</span>Continue with Google
+                    </button>
                     <p className="mt-5 text-center font-body text-label-md text-body-muted">
                         Don’t have an account?{' '}
                         <Link

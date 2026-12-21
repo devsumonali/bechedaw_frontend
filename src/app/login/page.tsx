@@ -1,3 +1,5 @@
-import { LoginForm } from "@/auth/Login";
+import { LoginForm } from '@/(auth)/auth/Login';
 
-export default function LoginPage() { return <LoginForm/>; }
+export default function LoginPage() {
+    return <LoginForm />;
+}
