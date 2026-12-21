@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { AuthPanel } from '@/components/auth/auth-panel';
+import { AuthPanel } from '@/auth/AuthPanel';
 import { Icon } from '@/components/shared/icon';
-
-const api = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+import { getCurrentSession, signInWithEmail, signInWithGoogle } from '@/services/authService';
 
 export function LoginForm() {
     const [busy, setBusy] = useState(false);
@@ -17,24 +16,8 @@ export function LoginForm() {
         setError('');
         const form = new FormData(event.currentTarget);
         try {
-            const result = await fetch(`${api}/api/auth/sign-in/email`, {
-                method: 'POST',
-                credentials: 'include',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    email: form.get('email'),
-                    password: form.get('password'),
-                    rememberMe: form.get('remember') === 'on',
-                }),
-            });
-            const payload = await result.json();
-            if (!result.ok)
-                throw new Error(
-                    payload.message || 'Unable to sign in. Check your email and password.',
-                );
-            const session = await fetch(`${api}/api/auth/get-session`, {
-                credentials: 'include',
-            }).then((response) => response.json());
+            await signInWithEmail(String(form.get('email')), String(form.get('password')), form.get('remember') === 'on');
+            const session = await getCurrentSession();
             const role = session?.user?.role;
             window.location.assign(
                 role === 'admin'
@@ -50,15 +33,10 @@ export function LoginForm() {
         }
     }
     return (
-        <main className="flex min-h-screen items-center justify-center bg-main-background px-4 py-10">
+        <main className="flex min-h-[calc(100vh-10rem)] items-center justify-center bg-main-background px-4 py-10">
             <section className="flex w-full max-w-[58rem] overflow-hidden rounded-2xl border border-border-subtle bg-white-surface shadow-[0_18px_70px_rgba(41,60,53,.08)]">
                 <AuthPanel />
                 <div className="flex w-full flex-col justify-center p-7 sm:p-10 lg:w-[62%] lg:px-12">
-                    <div className="mb-7 lg:hidden">
-                        <Link href="/" className="font-title text-title-md font-bold">
-                            Bechedaw<span className="text-primary">.com</span>
-                        </Link>
-                    </div>
                     <h2 className="font-headline text-headline-md text-primary-text">
                         Sign in to Bechedaw
                     </h2>
@@ -135,7 +113,7 @@ export function LoginForm() {
                         or
                         <span className="h-px flex-1 bg-border-subtle" />
                     </div>
-                    <button type="button" onClick={async () => { try { const response = await fetch(`${api}/api/auth/sign-in/social`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: 'google', callbackURL: `${window.location.origin}/dashboard/buyer` }) }); const data = await response.json(); if (!response.ok) throw new Error(data.message || 'Google sign-in is not configured.'); if (data.url) window.location.assign(data.url); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Google sign-in is not configured.'); } }} className="flex h-10 w-full items-center justify-center gap-2 rounded-btn border border-border-subtle font-label text-label-md text-primary-text hover:bg-main-background"><span className="font-bold text-primary">◎</span>Continue with Google</button>
+                    <button type="button" onClick={async () => { try { const data = await signInWithGoogle(`${window.location.origin}/dashboard/buyer`); if (data.url) window.location.assign(data.url); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Google sign-in is not configured.'); } }} className="flex h-10 w-full items-center justify-center gap-2 rounded-btn border border-border-subtle font-label text-label-md text-primary-text hover:bg-main-background"><span className="font-bold text-primary">◎</span>Continue with Google</button>
                     <p className="mt-5 text-center font-body text-label-md text-body-muted">
                         Don’t have an account?{' '}
                         <Link

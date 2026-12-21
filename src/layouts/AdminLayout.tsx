@@ -17,7 +17,7 @@ const items = [
   { label: "Reviews", href: "/dashboard/admin/reviews", icon: "star" },
 ] as const;
 
-export function AdminShell({ children }: { children: React.ReactNode }) {
+export function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname(); const router = useRouter();
   const [ready, setReady] = useState(false); const [mobileOpen, setMobileOpen] = useState(false);
   useEffect(() => {

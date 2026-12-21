@@ -1,3 +1,3 @@
-import { DashboardHome } from "@/components/dashboard/admin/dashboard-home";
+import { DashboardHome } from "@/dashboard/admin/Overview";
 
 export default function AdminOverviewPage() { return <DashboardHome/>; }

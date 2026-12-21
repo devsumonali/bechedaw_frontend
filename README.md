@@ -31,6 +31,14 @@ Start the Express API separately after copying `backend/.env.example` to `backen
 - Test credentials: Create accounts through `/register`; the email configured as `ADMIN_EMAIL` receives the admin role
 - Payment integration: Deferred to the final development phase
 
+## Source organization
+
+- `src/app` contains Next.js App Router entry points and URL routing.
+- `src/components/home` contains reusable homepage sections; `src/components/shared` contains shared site UI.
+- `src/screens` contains composed page views, `src/auth` contains authentication views, and `src/dashboard/{buyer,seller,admin}` contains role-specific dashboard UI.
+- `src/layouts`, `src/services`, and `src/hooks` contain shared layouts, API/auth requests, and session behavior.
+- Static images stay in `public/images`, which is Next.js's public asset location.
+
 ## Main packages
 
 - Next.js 16, React 19, TypeScript

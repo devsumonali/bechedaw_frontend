@@ -29,5 +29,5 @@ export function HomePage() {
       setListings(starterListings.filter((item)=>`${item.name} ${item.category} ${item.location}`.toLowerCase().includes(query.toLowerCase())&&(!category||item.category.toLowerCase()===category.toLowerCase())));
     }).finally(()=>setLoading(false));
   };
-  return <><HomeHero onSearch={applyFilter}/><TrustIndicators/><MarketplaceCategories categories={categories}/><FeaturedListings listings={listings} loading={loading} onFilter={applyFilter}/><SellerPromo/><BuyingSteps/><WhyBechedaw/><AiShopping/><CommunityStories stories={stories}/><MarketplaceCta/></>;
+  return <main><HomeHero onSearch={applyFilter}/><TrustIndicators/><MarketplaceCategories categories={categories}/><FeaturedListings listings={listings} loading={loading} onFilter={applyFilter}/><SellerPromo/><BuyingSteps/><WhyBechedaw/><AiShopping/><CommunityStories stories={stories}/><MarketplaceCta/></main>;
 }

@@ -1,3 +1,3 @@
-import { AdminShell } from "@/components/dashboard/admin/admin-shell";
+import { AdminLayout } from "@/layouts/AdminLayout";
 
-export default function AdminLayout({ children }: LayoutProps<"/dashboard/admin">) { return <AdminShell>{children}</AdminShell>; }
+export default function AdminDashboardLayout({ children }: LayoutProps<"/dashboard/admin">) { return <AdminLayout>{children}</AdminLayout>; }
