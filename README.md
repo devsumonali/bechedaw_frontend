@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bechedaw.com
 
-## Getting Started
+Bechedaw.com is a community marketplace for buying and selling pre-owned goods in Bangladesh. This phase implements the shared site header and footer and the responsive homepage using the supplied Stitch design export and design system.
 
-First, run the development server:
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `NEXT_PUBLIC_API_URL` in `.env.local` if the API is not at `http://localhost:4000`. Copy `.env.example` to `.env.local` to use the local default.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Homepage features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Marketplace search by product name and location, plus category selection
+- Six category cards and featured listings loaded through the Express API
+- Featured listing cards with product image, description, price, category, condition, location, rating, wishlist toggle, and details link
+- Listing skeleton and no-results states
+- Seller CTA, four-step marketplace guide, trust indicators, platform benefits, AI assistant preview, and API-fed testimonials
+- Responsive navigation and newsletter UI
 
-## Learn More
+## Project status
 
-To learn more about Next.js, take a look at the following resources:
+- Local URL: `http://localhost:3000`
+- Live URL: Not deployed
+- Test credentials: Not configured
+- Payment integration: Deferred to the final development phase
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Main packages
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js 16, React 19, TypeScript
+- Tailwind CSS 4 with the PostCSS integration
