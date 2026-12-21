@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { SiteHeader } from "@/components/site-header/site-header";
-import { SiteFooter } from "@/components/site-footer/site-footer";
+import { SiteShell } from "@/components/site-shell/site-shell";
 
 export const metadata: Metadata = {
   title: "Bechedaw.com — Community Buy & Sell Marketplace in Bangladesh",
@@ -19,11 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
-      <body className="flex min-h-full flex-col">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
-      </body>
+      <body className="flex min-h-full flex-col"><SiteShell>{children}</SiteShell></body>
     </html>
   );
 }
