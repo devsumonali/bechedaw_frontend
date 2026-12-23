@@ -1,4 +1,4 @@
-import { ResourcePage } from '@/(dashboard)/dashboard/admin/ResourcePage';
+import { ResourcePage } from '../../../../../(dashboard)/dashboard/admin/ResourcePage';
 
 export default async function AdminResourcePage({
     params,
