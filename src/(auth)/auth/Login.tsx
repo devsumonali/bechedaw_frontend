@@ -82,7 +82,7 @@ export function LoginForm() {
                         </label>
                         <div className="flex items-center justify-between font-label text-label-sm">
                             <label className="flex items-center gap-2 text-body-muted">
-                                <input name="remember" type="checkbox" className="accent-primary" />
+                                <input name="remember" type="checkbox" defaultChecked className="accent-primary" />
                                 Remember me
                             </label>
                             <Link href="/forgot-password" className="text-primary hover:underline">
