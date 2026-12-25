@@ -36,7 +36,7 @@ export function BuyerDashboard() {
     if (!session.ready)
         return (
             <div className="grid min-h-screen place-items-center">
-                <div className="size-8 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
+                <div className="size-8 animate-spin rounded-full border-2 border-primary/20 border-t-primary" role="status" aria-label="Loading buyer dashboard" />
             </div>
         );
     return (
@@ -53,16 +53,16 @@ export function BuyerDashboard() {
                         Keep track of your orders and saved listings.
                     </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Link
                         href="/explore"
-                        className="rounded-full bg-primary px-4 py-3 text-sm font-semibold text-white"
+                        className="rounded-full bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover"
                     >
                         Explore Deals
                     </Link>
                     <Link
                         href="/dashboard/buyer/become-seller"
-                        className="rounded-full border border-border-subtle bg-white px-4 py-3 text-sm"
+                        className="rounded-full border border-border-subtle bg-white px-4 py-3 text-sm transition hover:border-primary"
                     >
                         Become a Seller
                     </Link>
@@ -94,7 +94,7 @@ export function BuyerDashboard() {
                         '/dashboard/buyer/wishlist',
                     ],
                     [
-                        'Reviews Given',
+                        'Recent Reviews',
                         data?.recentReviews.length ?? '—',
                         'Your feedback',
                         '/dashboard/buyer/reviews',
@@ -103,10 +103,10 @@ export function BuyerDashboard() {
                     <Link
                         key={String(label)}
                         href={String(href)}
-                        className="rounded-2xl border border-border-subtle bg-white p-5 hover:shadow-sm"
+                        className="group rounded-2xl border border-border-subtle bg-white p-5 transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-sm"
                     >
                         <p className="text-xs text-secondary-text">{label}</p>
-                        <p className="mt-3 text-2xl font-bold">{value}</p>
+                        <p className="mt-3 truncate text-2xl font-bold">{value}</p>
                         <p className="mt-2 text-xs text-primary">{sub}</p>
                     </Link>
                 ))}
@@ -127,7 +127,7 @@ export function BuyerDashboard() {
                         <Link
                             key={title}
                             href={String(href)}
-                            className="rounded-xl border border-border-subtle bg-surface-container-low p-4 hover:border-primary"
+                            className="rounded-xl border border-border-subtle bg-surface-container-low p-4 transition hover:border-primary hover:bg-soft-mint"
                         >
                             <p className="text-sm font-semibold">{title}</p>
                             <p className="mt-1 text-xs text-secondary-text">{sub}</p>
@@ -152,7 +152,7 @@ export function BuyerDashboard() {
                         </Link>
                     </div>
                     <div className="mt-4 overflow-x-auto">
-                        <table className="w-full min-w-140 text-left text-sm">
+                        <table className="w-full min-w-[600px] text-left text-sm">
                             <thead className="text-xs text-secondary-text">
                                 <tr>
                                     <th className="py-2">Order ID</th>
@@ -164,17 +164,17 @@ export function BuyerDashboard() {
                             </thead>
                             <tbody className="divide-y divide-border-subtle">
                                 {(data?.recentOrders || []).map((order) => (
-                                    <tr key={order._id}>
-                                        <td className="py-3">#{order._id.slice(0, 8)}</td>
-                                        <td>{order.listingTitle || 'Marketplace item'}</td>
-                                        <td>{cash(order.amount)}</td>
+                                    <tr key={order._id} className="transition-colors hover:bg-main-background/60">
+                                        <td className="whitespace-nowrap py-3 pr-3 text-xs">#{order._id.slice(0, 8)}</td>
+                                        <td className="max-w-56 truncate pr-3 text-xs">{order.listingTitle || 'Marketplace item'}</td>
+                                        <td className="whitespace-nowrap pr-3 text-xs">{cash(order.amount)}</td>
                                         <td className="capitalize">
-                                            {order.status.replaceAll('_', ' ')}
+                                            <span className="whitespace-nowrap rounded-full bg-soft-mint px-2.5 py-1 text-xs text-primary-hover">{order.status.replaceAll('_', ' ')}</span>
                                         </td>
                                         <td>
                                             <Link
                                                 href={`/dashboard/buyer/orders/${order._id}`}
-                                                className="rounded-full bg-surface-container-low px-3 py-1.5 text-xs"
+                                                className="rounded-full bg-surface-container-low px-3 py-1.5 text-xs transition hover:bg-soft-mint"
                                             >
                                                 Details
                                             </Link>

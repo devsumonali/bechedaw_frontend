@@ -67,12 +67,12 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             </Link>
             <nav aria-label="Admin navigation" className="flex-1 space-y-1 px-3 py-3">
                 {items.map((item) => (
-                    <Link
+                        <Link
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileOpen(false)}
                         aria-current={active?.href === item.href ? 'page' : undefined}
-                        className={`flex items-center gap-3 rounded-btn px-3 py-2.5 font-label text-label-md transition ${active?.href === item.href ? 'bg-soft-mint font-semibold text-primary-hover' : 'text-primary-text hover:bg-light-green-surface'}`}
+                            className={`flex items-center gap-3 rounded-btn px-3 py-2.5 font-label text-label-md transition-colors ${active?.href === item.href ? 'bg-soft-mint font-semibold text-primary-hover' : 'text-primary-text hover:bg-light-green-surface'}`}
                     >
                         <Icon name={item.icon} className="size-4 shrink-0" />
                         <span>{item.label}</span>
@@ -93,29 +93,29 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
         <div className="min-h-screen bg-main-background text-primary-text">
             {ready ? (
                 <>
-                    <aside className="fixed inset-y-0 left-0 z-30 hidden w-63 flex-col border-r border-border-subtle bg-white-surface lg:flex">
+                    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[252px] flex-col border-r border-border-subtle bg-white-surface lg:flex">
                         {sidebar}
                     </aside>
-                    <div className="min-h-screen lg:pl-63">
-                        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border-subtle bg-white-surface px-4 sm:px-7">
+                    <div className="min-h-screen min-w-0 lg:pl-[252px]">
+                        <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-3 border-b border-border-subtle bg-white-surface px-4 py-2 sm:px-7">
                             <button
                                 onClick={() => setMobileOpen(true)}
-                                className="rounded-lg border border-border-subtle p-2 lg:hidden"
+                                className="shrink-0 rounded-lg border border-border-subtle p-2 transition-colors hover:bg-main-background lg:hidden"
                                 aria-label="Open admin menu"
                             >
                                 <Icon name="menu" className="size-5" />
                             </button>
-                            <p className="font-title text-title-md font-bold">
+                            <p className="min-w-0 flex-1 truncate font-title text-title-md font-bold">
                                 {active?.label || 'Admin Console'}
                             </p>
                             <Link
                                 href="/"
-                                className="font-label text-label-md text-primary hover:underline"
+                                className="shrink-0 font-label text-label-md text-primary hover:underline"
                             >
                                 View marketplace
                             </Link>
                         </header>
-                        <main className="mx-auto max-w-352 p-4 sm:p-7">{children}</main>
+                        <main className="mx-auto w-full max-w-[1408px] min-w-0 p-4 sm:p-6 lg:p-7">{children}</main>
                     </div>
                     {mobileOpen && (
                         <div

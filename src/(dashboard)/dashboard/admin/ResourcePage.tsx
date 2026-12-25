@@ -54,8 +54,14 @@ export function ResourcePage({ resource }: { resource: string }) {
     const [message, setMessage] = useState('');
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
+    const [search, setSearch] = useState('');
     const title = titles[resource] || 'Admin section';
     const fields = columns[resource] || [];
+    const filteredRows = rows.filter((row) =>
+        `${row.name || ''} ${row.email || ''} ${row.title || ''} ${row.businessName || ''} ${row._id || ''}`
+            .toLowerCase()
+            .includes(search.trim().toLowerCase()),
+    );
     async function reload() {
         const result = await apiRequest<{ data: RecordRow[] }>(`/api/admin/${resource}`);
         setRows(result.data || []);
@@ -97,12 +103,19 @@ export function ResourcePage({ resource }: { resource: string }) {
         setDescription('');
     }
     return (
-        <div>
-            <div className="mb-6">
+        <div className="min-w-0">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                <p className="text-xs text-secondary-text">Platform operations</p>
                 <h1 className="font-headline text-headline-md">{title}</h1>
                 <p className="mt-1 font-body text-body-md text-body-muted">
                     Manage marketplace {title.toLowerCase()} and review status.
                 </p>
+                </div>
+                <label className="w-full sm:max-w-72">
+                    <span className="sr-only">Search {title.toLowerCase()}</span>
+                    <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${title.toLowerCase()}…`} className="h-11 w-full rounded-full border border-border-subtle bg-white px-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10" />
+                </label>
             </div>
             {error && (
                 <p role="alert" className="mb-4 rounded-xl bg-soft-coral p-4 text-sm">
@@ -120,7 +133,7 @@ export function ResourcePage({ resource }: { resource: string }) {
             {resource === 'categories' && (
                 <form
                     onSubmit={createCategory}
-                    className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-border-subtle bg-white p-4"
+                    className="mb-4 grid gap-3 rounded-2xl border border-border-subtle bg-white p-4 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end sm:p-5"
                 >
                     <label className="min-w-48 flex-1 text-xs">
                         New category
@@ -129,7 +142,7 @@ export function ResourcePage({ resource }: { resource: string }) {
                             onChange={(e) => setName(e.target.value)}
                             required
                             minLength={2}
-                            className="mt-1 h-10 w-full rounded-lg border px-3 text-sm"
+                            className="mt-1 h-11 w-full rounded-xl border border-border-subtle px-3 text-sm outline-none focus:border-primary"
                         />
                     </label>
                     <label className="min-w-48 flex-1 text-xs">
@@ -137,18 +150,18 @@ export function ResourcePage({ resource }: { resource: string }) {
                         <input
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
-                            className="mt-1 h-10 w-full rounded-lg border px-3 text-sm"
+                            className="mt-1 h-11 w-full rounded-xl border border-border-subtle px-3 text-sm outline-none focus:border-primary"
                         />
                     </label>
                     <button
                         disabled={working}
-                        className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-white"
+                        className="h-11 cursor-pointer rounded-full bg-primary px-5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-50"
                     >
                         Add Category
                     </button>
                 </form>
             )}
-            <section className="overflow-hidden rounded-2xl border border-border-subtle bg-white">
+            <section className="min-w-0 overflow-hidden rounded-2xl border border-border-subtle bg-white">
                 <div className="flex items-center justify-between border-b border-border-subtle px-5 py-4">
                     <h2 className="font-title text-title-md">All {title.toLowerCase()}</h2>
                     <span className="rounded-full bg-light-green-surface px-3 py-1 text-xs text-primary-hover">
@@ -157,7 +170,7 @@ export function ResourcePage({ resource }: { resource: string }) {
                 </div>
                 {fields.length > 0 && (
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-190 text-left">
+                        <table className="w-full min-w-[760px] text-left">
                             <thead className="bg-main-background">
                                 <tr>
                                     {[...fields, 'Actions'].map((field) => (
@@ -171,15 +184,15 @@ export function ResourcePage({ resource }: { resource: string }) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border-subtle">
-                                {rows.map((row, index) => (
+                                {filteredRows.map((row, index) => (
                                     <tr
                                         key={String(row._id || row.id || index)}
-                                        className="hover:bg-[#fbfdfb]"
+                                        className="transition-colors hover:bg-main-background/70"
                                     >
                                         {fields.map((field) => (
                                             <td
                                                 key={field}
-                                                className="max-w-70 truncate px-4 py-3 text-xs"
+                                                className="max-w-[280px] truncate px-4 py-3 text-xs"
                                                 title={String(row[field] ?? '')}
                                             >
                                                 {display(
@@ -347,9 +360,9 @@ export function ResourcePage({ resource }: { resource: string }) {
                         </table>
                     </div>
                 )}
-                {!loading && !error && rows.length === 0 && (
+                {!loading && !error && filteredRows.length === 0 && (
                     <p className="px-5 py-12 text-center text-sm text-secondary-text">
-                        No {title.toLowerCase()} in the database yet.
+                        {search ? 'No records match your search.' : `No ${title.toLowerCase()} in the database yet.`}
                     </p>
                 )}
             </section>

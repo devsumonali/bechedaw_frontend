@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { DashboardFrame } from '../DashboardFrame';
 import { useMemberSession } from '@/hooks/use-member-session';
 import { apiRequest } from '@/services/api';
+import { Icon } from '@/components/shared/icon';
 
 type Data = {
     totalListings: number;
@@ -39,7 +40,7 @@ export function SellerDashboard() {
     if (!session.ready)
         return (
             <div className="grid min-h-screen place-items-center">
-                <div className="size-8 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
+        <div className="size-8 animate-spin rounded-full border-2 border-primary/20 border-t-primary" role="status" aria-label="Loading seller dashboard" />
             </div>
         );
     if (session.sellerStatus !== 'approved')
@@ -56,7 +57,7 @@ export function SellerDashboard() {
                     </p>
                     <Link
                         href="/dashboard/seller/become-seller"
-                        className="mt-5 inline-block rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white"
+                    className="mt-5 inline-block rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover"
                     >
                         Continue application
                     </Link>
@@ -80,7 +81,7 @@ export function SellerDashboard() {
                 </div>
                 <Link
                     href="/dashboard/seller/create-listing"
-                    className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white"
+                    className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover"
                 >
                     ＋ New Listing
                 </Link>
@@ -91,14 +92,14 @@ export function SellerDashboard() {
                 </p>
             )}
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {stats.map(([label, value, note]) => (
+                {stats.map(([label, value, note], index) => (
                     <article
                         key={label}
-                        className="rounded-2xl border border-border-subtle bg-white p-5"
+                        className="rounded-2xl border border-border-subtle bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-sm"
                     >
-                        <p className="text-xs text-secondary-text">{label}</p>
-                        <p className="mt-3 text-2xl font-bold">{value}</p>
-                        <p className="mt-2 text-xs text-primary">{note}</p>
+                        <div className="flex items-start justify-between gap-2"><p className="text-xs text-secondary-text">{label}</p><span className={`grid size-9 shrink-0 place-items-center rounded-xl ${index % 2 ? 'bg-soft-peach text-warm-coral' : 'bg-soft-mint text-primary'}`}><Icon name={(['bag', 'camera', 'sparkle', 'badge', 'star', 'heart'][index] || 'sparkle') as 'sparkle'} className="size-4" /></span></div>
+                        <p className="mt-2 truncate text-2xl font-bold">{value}</p>
+                        <p className="mt-1 text-xs text-primary">{note}</p>
                     </article>
                 ))}
             </div>
@@ -108,7 +109,7 @@ export function SellerDashboard() {
                     <p className="mt-1 text-xs text-secondary-text">
                         Recent six months revenue (BDT)
                     </p>
-                    <div className="mt-6 flex h-36 items-end gap-2">
+                    <div className="mt-6 flex h-40 items-end gap-2 border-b border-border-subtle px-1 sm:gap-3">
                         {(data?.monthlySales || []).slice(-6).map((month, i) => {
                             const max = Math.max(
                                 1,
@@ -122,7 +123,7 @@ export function SellerDashboard() {
                                 >
                                     <div
                                         title={cash(month.revenue)}
-                                        className="w-full rounded-t-md bg-primary"
+                                        className="w-full max-w-12 rounded-t-md bg-primary transition-[height]"
                                         style={{ height: `${height}%` }}
                                     />
                                     <span className="text-[10px] text-secondary-text">
@@ -156,19 +157,25 @@ export function SellerDashboard() {
                             Manage Sales
                         </Link>
                     </div>
-                    <div className="mt-4 space-y-2">
+                    <div className="mt-4 overflow-x-auto">
+                        <table className="w-full min-w-[480px] text-left text-xs">
+                            <thead className="text-[11px] text-secondary-text"><tr><th className="py-2 font-medium">Order</th><th className="py-2 font-medium">Buyer</th><th className="py-2 font-medium">Amount</th><th className="py-2 font-medium">Status</th></tr></thead>
+                            <tbody className="divide-y divide-border-subtle">
                         {(data?.recentOrders || []).map((order) => (
-                            <div
+                            <tr
                                 key={order._id}
-                                className="grid grid-cols-[1fr_1fr_auto] gap-2 border-t border-border-subtle py-3 text-xs"
+                                className="hover:bg-main-background/60"
                             >
-                                <span>{order.listingTitle || `#${order._id.slice(0, 8)}`}</span>
-                                <span>{cash(order.amount)}</span>
-                                <span className="capitalize">
+                                <td className="max-w-44 truncate py-3 pr-3">{order.listingTitle || `#${order._id.slice(0, 8)}`}</td>
+                                <td className="py-3 pr-3">{order.buyerName || 'Buyer'}</td>
+                                <td className="whitespace-nowrap py-3 pr-3">{cash(order.amount)}</td>
+                                <td className="py-3"><span className="whitespace-nowrap rounded-full bg-soft-mint px-2.5 py-1 capitalize text-primary-hover">
                                     {order.status.replaceAll('_', ' ')}
-                                </span>
-                            </div>
+                                </span></td>
+                            </tr>
                         ))}
+                            </tbody>
+                        </table>
                         {!data?.recentOrders.length && (
                             <p className="py-8 text-center text-sm text-secondary-text">
                                 Your sales will show up here.

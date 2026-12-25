@@ -229,7 +229,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                 (section === 'become-seller' && !application)) && (
                 <form
                     onSubmit={submit}
-                    className="w-full max-w-[48rem] space-y-4 rounded-2xl border border-border-subtle bg-white p-5 sm:p-7"
+                    className="grid w-full max-w-[52rem] grid-cols-1 gap-4 rounded-2xl border border-border-subtle bg-white p-5 sm:grid-cols-2 sm:p-7"
                 >
                     {section === 'profile' && (
                         <>
@@ -256,7 +256,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                                         name="businessName"
                                         defaultValue={profile.businessName || ''}
                                     />
-                                    <label className="block text-sm">
+                                    <label className="block text-sm sm:col-span-2">
                                         Store description
                                         <textarea
                                             name="businessDescription"
@@ -272,7 +272,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                     {section === 'become-seller' && (
                         <>
                             <Field label="Store name" name="businessName" required />
-                            <label className="block text-sm">
+                            <label className="block text-sm sm:col-span-2">
                                 Store description
                                 <textarea
                                     name="businessDescription"
@@ -282,7 +282,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                                     className="mt-1 w-full rounded-xl border border-border-subtle p-3"
                                 />
                             </label>
-                            <label className="block text-sm">
+                            <label className="block text-sm sm:col-span-2">
                                 NID document (PDF or image)
                                 <input
                                     name="nid"
@@ -292,7 +292,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                                     className="mt-1 block w-full rounded-xl border border-border-subtle p-3"
                                 />
                             </label>
-                            <p className="text-xs text-secondary-text">
+                            <p className="text-xs text-secondary-text sm:col-span-2">
                                 Seller accounts need admin identity verification before listing
                                 products.
                             </p>
@@ -300,8 +300,8 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                     )}
                     {section === 'create-listing' && (
                         <>
-                            <Field label="Listing title" name="title" required minLength={5} />
-                            <label className="block text-sm">
+                            <div className="sm:col-span-2"><Field label="Listing title" name="title" required minLength={5} /></div>
+                            <label className="block text-sm sm:col-span-2">
                                 Description
                                 <textarea
                                     name="description"
@@ -311,7 +311,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                                     className="mt-1 w-full rounded-xl border border-border-subtle p-3"
                                 />
                             </label>
-                            <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
                                 <label className="block text-sm">
                                     Category
                                     <select
@@ -347,7 +347,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                                     </select>
                                 </label>
                             </div>
-                            <label className="block text-sm">
+                            <label className="block text-sm sm:col-span-2">
                                 Product images (up to 8)
                                 <input
                                     name="images"
@@ -363,7 +363,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                     {
                         <button
                             disabled={busy}
-                            className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                            className="w-fit rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2"
                         >
                             {busy
                                 ? 'Saving…'
@@ -520,15 +520,15 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
             {['orders', 'sales', 'purchases', 'wishlist', 'listings', 'reviews'].includes(
                 section,
             ) && (
-                <div className="overflow-hidden rounded-2xl border border-border-subtle bg-white">
+                <div className="min-w-0 overflow-hidden rounded-2xl border border-border-subtle bg-white">
                     {rows.length ? (
                         <div className="divide-y divide-border-subtle">
                             {rows.map((row) => (
                                 <article
                                     key={String(row._id)}
-                                    className="flex flex-wrap items-center justify-between gap-3 p-4"
+                                    className="flex min-w-0 flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-main-background/60 sm:p-5"
                                 >
-                                    <div>
+                                    <div className="min-w-0 flex-1">
                                         <p className="font-semibold">
                                             {section === 'orders' ? (
                                                 <Link
@@ -554,7 +554,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                                                   : `${row.status || 'pending'} · ${row.paymentStatus || ''}`}
                                         </p>
                                     </div>
-                                    <div className="flex items-center gap-3">
+                                    <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
                                         <span className="font-semibold text-primary">
                                             {section === 'reviews'
                                                 ? `${row.rating || 0}.0 ★`

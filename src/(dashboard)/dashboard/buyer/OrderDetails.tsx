@@ -4,6 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiRequest } from '@/services/api';
+import { DashboardFrame } from '../DashboardFrame';
+import { useMemberSession } from '@/hooks/use-member-session';
 
 type Order = {
     _id: string;
@@ -23,6 +25,7 @@ const cash = (amount: number) => `৳${Number(amount || 0).toLocaleString('en-BD
 const prettyStatus = (value: string) => value.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 export function BuyerOrderDetails({ id }: { id: string }) {
+    const session = useMemberSession('buyer');
     const [order, setOrder] = useState<Order | null>(null);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(true);
@@ -34,7 +37,9 @@ export function BuyerOrderDetails({ id }: { id: string }) {
             .finally(() => { if (active) setLoading(false); });
         return () => { active = false; };
     }, [id]);
+    if (!session.ready) return <div className="grid min-h-screen place-items-center"><div className="size-8 animate-spin rounded-full border-2 border-primary/20 border-t-primary" role="status" aria-label="Loading order details" /></div>;
     return (
+        <DashboardFrame role="buyer" name={session.name} logout={session.logout}>
         <div className="mx-auto max-w-5xl">
             <Link href="/dashboard/buyer/orders" className="text-sm font-semibold text-primary hover:underline">← Back to my orders</Link>
             <header className="mt-4 flex flex-wrap items-end justify-between gap-3">
@@ -62,6 +67,7 @@ export function BuyerOrderDetails({ id }: { id: string }) {
                 </aside>
             </div>}
         </div>
+        </DashboardFrame>
     );
 }
 

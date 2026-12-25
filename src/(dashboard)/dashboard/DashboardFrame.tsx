@@ -76,7 +76,7 @@ export function DashboardFrame({
                     <Link
                         key={slug}
                         href={slug ? `${root}/${slug}` : root}
-                        className={`flex items-center gap-3 rounded-full px-3 py-2.5 text-sm ${active?.[1] === slug ? 'bg-soft-mint font-semibold text-primary-hover' : 'hover:bg-light-green-surface'}`}
+                        className={`flex cursor-pointer items-center gap-3 rounded-full px-3 py-2.5 text-sm transition-colors hover:bg-light-green-surface ${active?.[1] === slug ? 'bg-soft-mint font-semibold text-primary-hover' : ''}`}
                     >
                         <Icon name={icon as 'sparkle'} className="size-4" />
                         {label}
@@ -86,7 +86,7 @@ export function DashboardFrame({
             <div className="border-t border-border-subtle p-3">
                 <button
                     onClick={logout}
-                    className="w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-soft-coral"
+                    className="w-full cursor-pointer rounded-xl px-3 py-2.5 text-left text-sm hover:bg-soft-coral"
                 >
                     ↪ Logout
                 </button>
@@ -95,21 +95,21 @@ export function DashboardFrame({
     );
     return (
         <div className="min-h-screen bg-main-background text-primary-text">
-            <aside className="fixed inset-y-0 left-0 hidden w-62.5 flex-col border-r border-border-subtle bg-white lg:flex">
+            <aside className="fixed inset-y-0 left-0 hidden w-[250px] flex-col border-r border-border-subtle bg-white lg:flex">
                 {nav}
             </aside>
-            <div className="min-h-screen lg:pl-62.5">
-                <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border-subtle bg-white px-4 sm:px-7">
-                    <div>
+            <div className="min-h-screen min-w-0 lg:pl-[250px]">
+                <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-3 border-b border-border-subtle bg-white px-4 py-2 sm:px-7">
+                    <div className="min-w-0">
                         <p className="text-[11px] text-secondary-text">
                             {role === 'seller' ? 'Verified Seller Studio' : 'Buyer Account'}
                         </p>
                         <p className="text-sm font-semibold">{active?.[0] || 'Dashboard'}</p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                         <Link
                             href="/explore"
-                            className="rounded-full bg-soft-mint px-4 py-2 text-xs font-semibold text-primary-hover"
+                            className="hidden rounded-full bg-soft-mint px-4 py-2 text-xs font-semibold text-primary-hover transition-colors hover:bg-light-green-surface sm:inline-flex"
                         >
                             Browse Listings
                         </Link>
@@ -118,7 +118,7 @@ export function DashboardFrame({
                                 onClick={() => setNotificationOpen((open) => !open)}
                                 aria-label="Notifications"
                                 aria-expanded={notificationOpen}
-                                className="relative grid size-9 place-items-center rounded-full border border-border-subtle"
+                                className="relative grid size-9 cursor-pointer place-items-center rounded-full border border-border-subtle transition-colors hover:bg-main-background"
                             >
                                 <Icon name="bell" className="size-4" />
                                 {notifications.some((item) => !item.read) && (
@@ -161,7 +161,7 @@ export function DashboardFrame({
                         <span className="grid size-9 place-items-center rounded-full bg-soft-mint text-xs font-bold">
                             {name.slice(0, 2).toUpperCase()}
                         </span>
-                        <span className="hidden text-xs sm:block">{name}</span>
+                        <span className="hidden max-w-36 truncate text-xs sm:block">{name}</span>
                     </div>
                 </header>
                 <nav
@@ -184,7 +184,7 @@ export function DashboardFrame({
                         Log out
                     </button>
                 </nav>
-                <main className="mx-auto max-w-container-max p-4 sm:p-6 lg:p-7">{children}</main>
+                <main className="mx-auto w-full max-w-container-max min-w-0 p-4 sm:p-6 lg:p-7">{children}</main>
             </div>
         </div>
     );
