@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiRequest } from '@/services/api';
+import { Icon } from '@/components/shared/icon';
 
 type Item = {
     _id: string;
@@ -183,7 +184,7 @@ export function ListingDetails({ id }: { id: string }) {
                                 onClick={save}
                                 className="h-12 rounded-full border border-border-subtle px-5 hover:bg-soft-mint"
                             >
-                                ♡ Save
+                                <Icon name="heart" className="mr-1 inline size-4 align-[-3px]" />Save
                             </button>
                         </div>
                         {notice && (
@@ -204,7 +205,7 @@ export function ListingDetails({ id }: { id: string }) {
                                     {seller?.businessName || seller?.name || 'Verified seller'}
                                 </p>
                                 <p className="mt-1 text-xs text-secondary-text">
-                                    ★ {Number(data.sellerRating || 0).toFixed(1)} ·{' '}
+                                    <Icon name="star-filled" className="mr-1 inline size-3.5 align-[-2px]" /> {Number(data.sellerRating || 0).toFixed(1)} ·{' '}
                                     {data.sellerReviewCount} reviews ·{' '}
                                     {seller?.sellerStatus === 'approved'
                                         ? 'Verified Seller'
@@ -264,7 +265,7 @@ export function ListingDetails({ id }: { id: string }) {
                                                 {review.reviewerName || 'Verified buyer'}
                                             </span>
                                             <span className="text-primary">
-                                                {review.rating}.0 ★
+                                                <Icon name="star-filled" className="mr-1 inline size-3.5 align-[-2px]" />{review.rating}.0
                                             </span>
                                         </div>
                                         <p className="mt-2 text-sm text-secondary-text">

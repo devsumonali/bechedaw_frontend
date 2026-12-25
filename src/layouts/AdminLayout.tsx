@@ -84,7 +84,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                     onClick={logout}
                     className="flex w-full items-center gap-3 rounded-btn px-3 py-2.5 text-left font-label text-label-md text-primary-text hover:bg-soft-coral"
                 >
-                    <span className="text-lg leading-none">↪</span>Logout
+                    <Icon name="logout" className="size-4" />Logout
                 </button>
             </div>
         </>

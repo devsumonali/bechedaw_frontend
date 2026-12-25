@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiRequest } from '@/services/api';
+import { Icon } from '@/components/shared/icon';
 import { useMemberSession } from '@/hooks/use-member-session';
 
 type Listing = { _id: string; title: string; price: number; images?: string[]; location?: string };
@@ -42,7 +43,7 @@ export function Checkout({ listingId }: { listingId: string }) {
         <main className="min-h-[70vh] bg-main-background px-4 py-12">
             <div className="mx-auto max-w-[48rem]">
                 <Link href="/explore" className="text-sm text-primary">
-                    ← Back to listings
+                    <Icon name="back" className="mr-1 inline size-4 align-[-3px]" />Back to listings
                 </Link>
                 <h1 className="mt-4 text-3xl font-bold">Secure Checkout</h1>
                 <p className="mt-2 text-sm text-secondary-text">

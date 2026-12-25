@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Icon } from '@/components/shared/icon';
 
 export default async function CheckoutResult({ searchParams }: PageProps<'/checkout/result'>) {
     const { status, order } = await searchParams;
@@ -10,7 +11,7 @@ export default async function CheckoutResult({ searchParams }: PageProps<'/check
                 <div
                     className={`mx-auto grid size-14 place-items-center rounded-full text-2xl ${success ? 'bg-soft-mint text-primary' : processing ? 'bg-soft-peach text-primary' : 'bg-soft-coral text-red-700'}`}
                 >
-                    {success ? '✓' : processing ? '…' : '!'}
+                    {success ? <Icon name="check-circle" className="size-7" /> : processing ? <Icon name="clock" className="size-7" /> : <Icon name="alert" className="size-7" />}
                 </div>
                 <h1 className="mt-4 text-2xl font-bold">
                     {success ? 'Payment confirmed' : processing ? 'Payment is processing' : 'Payment not completed'}

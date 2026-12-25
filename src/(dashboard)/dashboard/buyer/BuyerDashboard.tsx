@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { DashboardFrame } from '../DashboardFrame';
 import { useMemberSession } from '@/hooks/use-member-session';
 import { apiRequest } from '@/services/api';
+import { Icon } from '@/components/shared/icon';
 
 type Order = {
     _id: string;
@@ -44,7 +45,7 @@ export function BuyerDashboard() {
             <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border-subtle bg-linear-to-r from-soft-mint to-soft-peach p-5 sm:p-7">
                 <div>
                     <span className="rounded-full bg-white px-3 py-1 text-xs text-primary">
-                        ✓ Verified Buyer Account
+                        <Icon name="check-circle" className="mr-1 inline size-3.5 align-[-2px]" />Verified Buyer Account
                     </span>
                     <h1 className="mt-3 text-2xl font-bold">
                         Welcome back, {session.name.split(' ')[0]}!
@@ -210,7 +211,7 @@ export function BuyerDashboard() {
                                     <div className="flex items-center justify-between gap-2 text-sm">
                                         <span className="font-semibold">Verified purchase</span>
                                         <span className="font-semibold text-warm-coral">
-                                            ★ {review.rating.toFixed(1)}
+                                            <Icon name="star-filled" className="mr-1 inline size-3.5 align-[-2px]" />{review.rating.toFixed(1)}
                                         </span>
                                     </div>
                                     <p className="mt-2 line-clamp-3 text-xs leading-5 text-secondary-text">

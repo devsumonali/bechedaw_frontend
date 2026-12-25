@@ -1,18 +1,26 @@
+import { FaStar } from 'react-icons/fa';
 import type { IconBaseProps, IconType } from 'react-icons';
 import {
+    FiAlertCircle,
+    FiArrowLeft,
     FiArrowRight,
     FiArrowUpRight,
     FiAward,
     FiBell,
     FiCamera,
+    FiCheck,
+    FiCheckCircle,
+    FiClock,
     FiEye,
     FiEyeOff,
     FiGrid,
     FiHeart,
     FiList,
     FiLock,
+    FiLogOut,
     FiMapPin,
     FiMenu,
+    FiPlus,
     FiSearch,
     FiShield,
     FiShoppingBag,
@@ -45,6 +53,14 @@ const icons: Record<string, IconType> = {
     grid: FiGrid,
     list: FiList,
     bag: FiShoppingBag,
+    check: FiCheck,
+    'check-circle': FiCheckCircle,
+    clock: FiClock,
+    logout: FiLogOut,
+    back: FiArrowLeft,
+    alert: FiAlertCircle,
+    plus: FiPlus,
+    'star-filled': FaStar,
 };
 
 type Props = IconBaseProps & { name: keyof typeof icons };

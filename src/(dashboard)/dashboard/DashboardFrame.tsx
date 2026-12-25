@@ -89,7 +89,7 @@ export function DashboardFrame({
                     onClick={logout}
                     className="w-full cursor-pointer rounded-xl px-3 py-2.5 text-left text-sm hover:bg-soft-coral"
                 >
-                    ↪ Logout
+                    <Icon name="logout" className="mr-2 inline size-4 align-[-2px]" />Logout
                 </button>
             </div>
         </>

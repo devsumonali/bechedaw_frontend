@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiRequest } from '@/services/api';
+import { Icon } from '@/components/shared/icon';
 
 type RecordRow = { [key: string]: unknown; _id?: string };
 const detailFields: Record<string, string[]> = {
@@ -41,7 +42,7 @@ export function AdminRecordDetails({ resource, id }: { resource: string; id: str
     const heading = typeof record?.name === 'string' ? record.name : typeof record?.title === 'string' ? record.title : record ? `${labels[resource]} #${id.slice(0, 10)}` : `${labels[resource] || 'Record'} details`;
     return (
         <main className="mx-auto max-w-5xl">
-            <Link href={`/dashboard/admin/${resource}`} className="text-sm font-semibold text-primary hover:underline">← Back to {labels[resource]?.toLowerCase() || 'records'}</Link>
+            <Link href={`/dashboard/admin/${resource}`} className="inline-flex items-center text-sm font-semibold text-primary hover:underline"><Icon name="back" className="mr-1 size-4" />Back to records</Link>
             <div className="mt-4 rounded-card border border-border-subtle bg-white p-5 sm:p-7">
                 <div className="border-b border-border-subtle pb-5">
                     <p className="font-label text-label-sm uppercase tracking-wider text-secondary-text">Admin Console · {labels[resource] || 'Record'} details</p>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { AuthPanel } from '@/(auth)/auth/AuthPanel';
 import { Icon } from '@/components/shared/icon';
+import { FcGoogle } from 'react-icons/fc';
 import { getCurrentSession, signInWithEmail, signInWithGoogle } from '@/services/authService';
 
 export function LoginForm() {
@@ -127,7 +128,7 @@ export function LoginForm() {
                         }}
                         className="flex h-10 w-full items-center justify-center gap-2 rounded-btn border border-border-subtle font-label text-label-md text-primary-text hover:bg-main-background"
                     >
-                        <span className="font-bold text-primary">◎</span>Continue with Google
+                        <FcGoogle aria-hidden="true" className="size-4" />Continue with Google
                     </button>
                     <p className="mt-5 text-center font-body text-label-md text-body-muted">
                         Don’t have an account?{' '}

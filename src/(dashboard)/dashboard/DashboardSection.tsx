@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState, type FormEvent, type InputHTMLAttributes } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { apiRequest } from '@/services/api';
+import { Icon } from '@/components/shared/icon';
 import { DashboardFrame } from './DashboardFrame';
 import { useMemberSession } from '@/hooks/use-member-session';
 
@@ -476,7 +477,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                                     className="mt-3 rounded-xl bg-surface-container-low p-3 text-sm"
                                 >
                                     <b className="text-primary">
-                                        {i < 2 ? '✓' : '◷'} {x}
+                                        <Icon name={i < 2 ? 'check' : 'clock'} className="mr-1 inline size-3.5 align-[-2px]" />{x}
                                     </b>
                                     <p className="mt-1 text-xs text-secondary-text">
                                         {i === 2
@@ -507,7 +508,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                                     href="/dashboard/seller"
                                     className="mt-5 inline-block rounded-full bg-primary px-4 py-2 text-sm text-white"
                                 >
-                                    Open Seller Dashboard →
+                                    Open Seller Dashboard <Icon name="arrow" className="ml-1 inline size-4 align-[-3px]" />
                                 </Link>
                             )}
                         </section>
@@ -557,7 +558,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                                     <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
                                         <span className="font-semibold text-primary">
                                             {section === 'reviews'
-                                                ? `${row.rating || 0}.0 ★`
+                                                ? <span className="inline-flex items-center gap-1">{Number(row.rating || 0).toFixed(1)} <Icon name="star-filled" className="size-3.5" /></span>
                                                 : cash(row.price ?? row.amount ?? 0)}
                                         </span>
                                         {section === 'wishlist' && (

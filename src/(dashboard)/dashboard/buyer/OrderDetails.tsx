@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiRequest } from '@/services/api';
+import { Icon } from '@/components/shared/icon';
 import { DashboardFrame } from '../DashboardFrame';
 import { useMemberSession } from '@/hooks/use-member-session';
 
@@ -41,7 +42,7 @@ export function BuyerOrderDetails({ id }: { id: string }) {
     return (
         <DashboardFrame role="buyer" name={session.name} logout={session.logout}>
         <div className="mx-auto max-w-5xl">
-            <Link href="/dashboard/buyer/orders" className="text-sm font-semibold text-primary hover:underline">← Back to my orders</Link>
+            <Link href="/dashboard/buyer/orders" className="inline-flex items-center text-sm font-semibold text-primary hover:underline"><Icon name="back" className="mr-1 size-4" />Back to my orders</Link>
             <header className="mt-4 flex flex-wrap items-end justify-between gap-3">
                 <div><p className="text-xs text-secondary-text">Buyer account · Order details</p><h1 className="mt-1 font-headline text-headline-md-mobile sm:text-headline-md">Order #{id.slice(0, 10)}</h1></div>
                 {order && <span className="rounded-full bg-soft-mint px-3 py-1.5 text-xs font-semibold capitalize text-primary-hover">{prettyStatus(order.status)}</span>}
@@ -52,7 +53,7 @@ export function BuyerOrderDetails({ id }: { id: string }) {
                     <ol className="mt-5 space-y-4">
                         {[['Order placed', order.createdAt], ['Payment', order.paymentStatus === 'paid' ? 'Payment confirmed' : prettyStatus(order.paymentStatus || 'pending')], ['Shipped', order.shippedAt], ['Delivered', order.deliveredAt]].map(([label, date], index) => {
                             const done = index === 0 || (index === 1 && order.paymentStatus === 'paid') || (index === 2 && !!order.shippedAt) || (index === 3 && !!order.deliveredAt);
-                            return <li key={label} className="flex gap-3"><span className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-xs ${done ? 'bg-primary text-white' : 'border border-border-subtle text-secondary-text'}`}>{done ? '✓' : index + 1}</span><div className="min-w-0 flex-1 border-b border-border-subtle pb-4"><p className="text-sm font-semibold">{label}</p><p className="mt-1 text-xs text-secondary-text">{date ? (date === 'Payment confirmed' ? date : new Date(date).toLocaleString()) : 'Waiting for update'}</p></div></li>;
+                            return <li key={label} className="flex gap-3"><span className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-xs ${done ? 'bg-primary text-white' : 'border border-border-subtle text-secondary-text'}`}>{done ? <Icon name="check" className="size-3.5" /> : index + 1}</span><div className="min-w-0 flex-1 border-b border-border-subtle pb-4"><p className="text-sm font-semibold">{label}</p><p className="mt-1 text-xs text-secondary-text">{date ? (date === 'Payment confirmed' ? date : new Date(date).toLocaleString()) : 'Waiting for update'}</p></div></li>;
                         })}
                     </ol>
                     {order.status === 'shipped' && <ConfirmDelivery order={order} onUpdated={() => setOrder({ ...order, status: 'delivered', deliveredAt: new Date().toISOString() })} />}
