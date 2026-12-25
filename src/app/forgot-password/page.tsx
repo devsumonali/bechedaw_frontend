@@ -1,3 +1,5 @@
-import { ForgotPasswordForm } from "../../(auth)/auth/PasswordRecovery";
+import { ForgotPasswordForm } from '../../(auth)/auth/PasswordRecovery';
 
-export default function ForgotPasswordPage() { return <ForgotPasswordForm />; }
+export default function ForgotPasswordPage() {
+    return <ForgotPasswordForm />;
+}

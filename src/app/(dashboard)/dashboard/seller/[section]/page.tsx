@@ -1,3 +1,5 @@
-import { DashboardSection } from "../../../../../(dashboard)/dashboard/DashboardSection";
+import { DashboardSection } from '../../../../../(dashboard)/dashboard/DashboardSection';
 
-export default function SellerSectionPage() { return <DashboardSection role="seller" />; }
+export default function SellerSectionPage() {
+    return <DashboardSection role="seller" />;
+}

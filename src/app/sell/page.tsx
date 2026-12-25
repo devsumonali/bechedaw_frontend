@@ -1,3 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirect } from 'next/navigation';
 
-export default function SellPage() { redirect("/dashboard/buyer/become-seller"); }
+export default function SellPage() {
+    redirect('/dashboard/buyer/become-seller');
+}
