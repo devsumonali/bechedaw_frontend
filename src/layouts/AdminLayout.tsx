@@ -10,6 +10,7 @@ const items = [
   { label: "Overview", href: "/dashboard/admin", icon: "sparkle" },
   { label: "Users", href: "/dashboard/admin/users", icon: "people" },
   { label: "Sellers", href: "/dashboard/admin/sellers", icon: "badge" },
+  { label: "Seller Applications", href: "/dashboard/admin/applications", icon: "people" },
   { label: "Listings", href: "/dashboard/admin/listings", icon: "camera" },
   { label: "Categories", href: "/dashboard/admin/categories", icon: "pin" },
   { label: "Orders", href: "/dashboard/admin/orders", icon: "heart" },

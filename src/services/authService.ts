@@ -1,6 +1,6 @@
 import { apiRequest } from "@/services/api";
 
-type AuthResponse = { user?: { id: string; name: string; email: string; role?: string }; session?: unknown; url?: string; message?: string };
+type AuthResponse = { user?: { id: string; name: string; email: string; role?: string; sellerStatus?: string }; session?: unknown; url?: string; message?: string };
 
 export function signInWithEmail(email: string, password: string, rememberMe: boolean) {
   return apiRequest<AuthResponse>("/api/auth/sign-in/email", { method: "POST", body: JSON.stringify({ email, password, rememberMe }) });

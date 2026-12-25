@@ -85,17 +85,9 @@ export function LoginForm() {
                                 <input name="remember" type="checkbox" className="accent-primary" />
                                 Remember me
                             </label>
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    setError(
-                                        'Password reset email is not configured yet. Contact the marketplace administrator.',
-                                    )
-                                }
-                                className="text-primary hover:underline"
-                            >
+                            <Link href="/forgot-password" className="text-primary hover:underline">
                                 Forgot password?
-                            </button>
+                            </Link>
                         </div>
                         {error && (
                             <p

@@ -1,0 +1,15 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Icon } from "@/components/shared/icon";
+
+const buyerItems = [["Overview", "", "sparkle"], ["My Orders", "orders", "heart"], ["Wishlist", "wishlist", "star"], ["My Reviews", "reviews", "badge"], ["Become a Seller", "become-seller", "camera"], ["Profile Settings", "profile", "people"]];
+const sellerItems = [["Overview", "", "sparkle"], ["My Listings", "listings", "camera"], ["Create Listing", "create-listing", "badge"], ["My Sales", "sales", "heart"], ["My Purchases", "purchases", "bag"], ["Profile Settings", "profile", "people"]];
+
+export function DashboardFrame({ role, name, children, logout }: { role: "buyer" | "seller"; name: string; children: React.ReactNode; logout: () => void }) {
+  const pathname = usePathname(); const items = role === "buyer" ? buyerItems : sellerItems; const root = `/dashboard/${role}`; const sellerSub = role === "seller" && pathname === `${root}/create-listing`;
+  const active = items.find((item) => item[1] && (pathname === `${root}/${item[1]}` || pathname.startsWith(`${root}/${item[1]}/`))) || (pathname === root || sellerSub ? items[0] : items[0]);
+  const nav = <><Link href="/" className="flex items-center gap-2.5 px-5 py-5"><span className="grid size-9 place-items-center rounded-xl bg-primary text-white"><Icon name="camera" className="size-5" /></span><span className="font-title text-sm font-bold">Bechedaw.com</span></Link><nav className="flex-1 space-y-1 px-3 py-3">{items.map(([label, slug, icon]) => <Link key={slug} href={slug ? `${root}/${slug}` : root} className={`flex items-center gap-3 rounded-full px-3 py-2.5 text-sm ${active?.[1] === slug ? "bg-soft-mint font-semibold text-primary-hover" : "hover:bg-light-green-surface"}`}><Icon name={icon as "sparkle"} className="size-4" />{label}</Link>)}</nav><div className="border-t border-border-subtle p-3"><button onClick={logout} className="w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-soft-coral">↪ Logout</button></div></>;
+  return <div className="min-h-screen bg-main-background text-primary-text"><aside className="fixed inset-y-0 left-0 hidden w-[230px] flex-col border-r border-border-subtle bg-white lg:flex">{nav}</aside><div className="min-h-screen lg:pl-[230px]"><header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border-subtle bg-white px-4 sm:px-7"><div><p className="text-[11px] text-secondary-text">{role === "seller" ? "Verified Seller Studio" : "Buyer Account"}</p><p className="text-sm font-semibold">{active?.[0] || "Dashboard"}</p></div><div className="flex items-center gap-3"><Link href="/explore" className="rounded-full bg-soft-mint px-4 py-2 text-xs font-semibold text-primary-hover">Browse Listings</Link><span className="grid size-9 place-items-center rounded-full bg-soft-mint text-xs font-bold">{name.slice(0, 2).toUpperCase()}</span><span className="hidden text-xs sm:block">{name}</span></div></header><main className="mx-auto max-w-[1200px] p-4 sm:p-6">{children}</main></div></div>;
+}
