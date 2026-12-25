@@ -39,11 +39,27 @@ const columns: Record<string, string[]> = {
     transactions: ['transactionId', 'status', 'amount', 'currency', 'createdAt'],
     reviews: ['reviewerName', 'rating', 'comment', 'createdAt'],
 };
+const statusOptions: Record<string, Array<[string, string]>> = {
+    users: [['active', 'Active accounts'], ['banned', 'Banned accounts']],
+    sellers: [['pending', 'Pending verification'], ['approved', 'Approved'], ['rejected', 'Rejected']],
+    applications: [['pending', 'Pending review'], ['approved', 'Approved'], ['rejected', 'Rejected']],
+    listings: [['pending', 'Pending review'], ['approved', 'Approved'], ['rejected', 'Rejected']],
+    orders: [['pending', 'Pending'], ['confirmed', 'Confirmed'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']],
+    transactions: [['pending', 'Pending'], ['paid', 'Paid'], ['failed', 'Failed'], ['refunded', 'Refunded']],
+    categories: [['active', 'Active'], ['inactive', 'Inactive']],
+};
 function display(value: unknown) {
     if (value == null || value === '') return '—';
     if (typeof value === 'object') return '…';
     const text = String(value);
     return text.length > 72 ? `${text.slice(0, 69)}…` : text;
+}
+function resourceUrl(resource: string, search: string, status: string, role: string) {
+    const params = new URLSearchParams();
+    if (search.trim()) params.set('q', search.trim());
+    if (status) params.set('status', status);
+    if (role) params.set('role', role);
+    return `/api/admin/${resource}?${params.toString()}`;
 }
 
 export function ResourcePage({ resource }: { resource: string }) {
@@ -55,33 +71,35 @@ export function ResourcePage({ resource }: { resource: string }) {
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [search, setSearch] = useState('');
+    const [filterStatus, setFilterStatus] = useState('');
+    const [filterRole, setFilterRole] = useState('');
     const title = titles[resource] || 'Admin section';
     const fields = columns[resource] || [];
-    const filteredRows = rows.filter((row) =>
-        `${row.name || ''} ${row.email || ''} ${row.title || ''} ${row.businessName || ''} ${row._id || ''}`
-            .toLowerCase()
-            .includes(search.trim().toLowerCase()),
-    );
     async function reload() {
-        const result = await apiRequest<{ data: RecordRow[] }>(`/api/admin/${resource}`);
+        const result = await apiRequest<{ data: RecordRow[] }>(resourceUrl(resource, search, filterStatus, filterRole));
         setRows(result.data || []);
     }
     useEffect(() => {
         let live = true;
-        apiRequest<{ data: RecordRow[] }>(`/api/admin/${resource}`)
-            .then((result) => {
-                if (live) setRows(result.data || []);
-            })
-            .catch((e: Error) => {
-                if (live) setError(e.message);
-            })
-            .finally(() => {
-                if (live) setLoading(false);
-            });
+        const timer = window.setTimeout(() => {
+            setLoading(true);
+            setError('');
+            apiRequest<{ data: RecordRow[] }>(resourceUrl(resource, search, filterStatus, filterRole))
+                .then((result) => {
+                    if (live) setRows(result.data || []);
+                })
+                .catch((e: Error) => {
+                    if (live) setError(e.message);
+                })
+                .finally(() => {
+                    if (live) setLoading(false);
+                });
+        }, search.trim() ? 250 : 0);
         return () => {
             live = false;
+            window.clearTimeout(timer);
         };
-    }, [resource]);
+    }, [resource, search, filterStatus, filterRole]);
     async function action(path: string, method: string, body?: unknown) {
         setWorking(true);
         setError('');
@@ -112,10 +130,25 @@ export function ResourcePage({ resource }: { resource: string }) {
                     Manage marketplace {title.toLowerCase()} and review status.
                 </p>
                 </div>
-                <label className="w-full sm:max-w-72">
-                    <span className="sr-only">Search {title.toLowerCase()}</span>
-                    <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${title.toLowerCase()}…`} className="h-11 w-full rounded-full border border-border-subtle bg-white px-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10" />
-                </label>
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                    <label className="w-full sm:w-72">
+                        <span className="sr-only">Search {title.toLowerCase()}</span>
+                        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${title.toLowerCase()}…`} className="h-11 w-full rounded-full border border-border-subtle bg-white px-4 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10" />
+                    </label>
+                    {statusOptions[resource] && <label>
+                        <span className="sr-only">Filter {title.toLowerCase()} by status</span>
+                        <select value={filterStatus} onChange={(event) => setFilterStatus(event.target.value)} className="h-11 w-full rounded-full border border-border-subtle bg-white px-4 text-sm outline-none transition focus:border-primary sm:w-52">
+                            <option value="">All statuses</option>
+                            {statusOptions[resource].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                        </select>
+                    </label>}
+                    {resource === 'users' && <label>
+                        <span className="sr-only">Filter users by role</span>
+                        <select value={filterRole} onChange={(event) => setFilterRole(event.target.value)} className="h-11 w-full rounded-full border border-border-subtle bg-white px-4 text-sm outline-none transition focus:border-primary sm:w-40">
+                            <option value="">All roles</option><option value="buyer">Buyers</option><option value="seller">Sellers</option><option value="admin">Admins</option>
+                        </select>
+                    </label>}
+                </div>
             </div>
             {error && (
                 <p role="alert" className="mb-4 rounded-xl bg-soft-coral p-4 text-sm">
@@ -184,7 +217,7 @@ export function ResourcePage({ resource }: { resource: string }) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border-subtle">
-                                {filteredRows.map((row, index) => (
+                                {rows.map((row, index) => (
                                     <tr
                                         key={String(row._id || row.id || index)}
                                         className="transition-colors hover:bg-main-background/70"
@@ -360,9 +393,9 @@ export function ResourcePage({ resource }: { resource: string }) {
                         </table>
                     </div>
                 )}
-                {!loading && !error && filteredRows.length === 0 && (
+                {!loading && !error && rows.length === 0 && (
                     <p className="px-5 py-12 text-center text-sm text-secondary-text">
-                        {search ? 'No records match your search.' : `No ${title.toLowerCase()} in the database yet.`}
+                        {search || filterStatus || filterRole ? 'No records match these search filters.' : `No ${title.toLowerCase()} in the database yet.`}
                     </p>
                 )}
             </section>
