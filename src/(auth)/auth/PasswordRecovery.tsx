@@ -32,7 +32,7 @@ export function ForgotPasswordForm() {
     }
     return (
         <main className="grid min-h-[calc(100vh-10rem)] place-items-center bg-main-background px-4 py-10">
-            <section className="w-full max-w-lg rounded-2xl border border-border-subtle bg-white p-7 sm:p-10">
+            <section className="w-full max-w-[32rem] rounded-2xl border border-border-subtle bg-white p-7 sm:p-10">
                 <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">
                     Account recovery
                 </p>
@@ -115,7 +115,7 @@ export function ResetPasswordForm() {
     }
     return (
         <main className="grid min-h-[calc(100vh-10rem)] place-items-center bg-main-background px-4 py-10">
-            <section className="w-full max-w-lg rounded-2xl border border-border-subtle bg-white p-7 sm:p-10">
+            <section className="w-full max-w-[32rem] rounded-2xl border border-border-subtle bg-white p-7 sm:p-10">
                 <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">
                     Account recovery
                 </p>

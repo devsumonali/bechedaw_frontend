@@ -45,7 +45,7 @@ export function SellerDashboard() {
     if (session.sellerStatus !== 'approved')
         return (
             <DashboardFrame role="seller" name={session.name} logout={session.logout}>
-                <div className="mx-auto max-w-3xl rounded-2xl border border-border-subtle bg-white p-6 sm:p-9">
+                <div className="mx-auto max-w-[48rem] rounded-2xl border border-border-subtle bg-white p-6 sm:p-9">
                     <span className="rounded-full bg-soft-peach px-3 py-1 text-xs text-primary-text">
                         Seller verification required
                     </span>

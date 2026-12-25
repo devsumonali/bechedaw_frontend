@@ -6,7 +6,7 @@ export default async function CheckoutResult({ searchParams }: PageProps<'/check
     const processing = status === 'processing';
     return (
         <main className="grid min-h-[70vh] place-items-center bg-main-background px-5 py-12">
-            <section className="w-full max-w-xl rounded-2xl border border-border-subtle bg-white p-8 text-center">
+            <section className="w-full max-w-[36rem] rounded-2xl border border-border-subtle bg-white p-8 text-center">
                 <div
                     className={`mx-auto grid size-14 place-items-center rounded-full text-2xl ${success ? 'bg-soft-mint text-primary' : processing ? 'bg-soft-peach text-primary' : 'bg-soft-coral text-red-700'}`}
                 >

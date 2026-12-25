@@ -40,7 +40,7 @@ export function Checkout({ listingId }: { listingId: string }) {
         return <main className="min-h-[65vh] bg-main-background p-12">Checking account…</main>;
     return (
         <main className="min-h-[70vh] bg-main-background px-4 py-12">
-            <div className="mx-auto max-w-3xl">
+            <div className="mx-auto max-w-[48rem]">
                 <Link href="/explore" className="text-sm text-primary">
                     ← Back to listings
                 </Link>

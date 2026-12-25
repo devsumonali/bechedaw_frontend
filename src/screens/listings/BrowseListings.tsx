@@ -137,7 +137,7 @@ export function BrowseListings() {
                             event.preventDefault();
                             setPage(1);
                         }}
-                        className="mt-6 flex max-w-3xl flex-col gap-2 rounded-btn border border-border-subtle bg-white p-2 shadow-sm sm:flex-row"
+                        className="mt-6 flex max-w-[48rem] flex-col gap-2 rounded-btn border border-border-subtle bg-white p-2 shadow-sm sm:flex-row"
                     >
                         <label className="flex min-w-0 flex-1 items-center gap-2 px-3">
                             <Icon name="search" className="size-4 shrink-0 text-primary" />

@@ -229,7 +229,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                 (section === 'become-seller' && !application)) && (
                 <form
                     onSubmit={submit}
-                    className="w-full max-w-3xl space-y-4 rounded-2xl border border-border-subtle bg-white p-5 sm:p-7"
+                    className="w-full max-w-[48rem] space-y-4 rounded-2xl border border-border-subtle bg-white p-5 sm:p-7"
                 >
                     {section === 'profile' && (
                         <>

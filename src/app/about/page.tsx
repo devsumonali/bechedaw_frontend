@@ -41,15 +41,15 @@ export default function AboutPage() {
                         <span className="inline-flex rounded-full border border-border-subtle bg-white px-3 py-1 font-label text-label-sm font-semibold text-primary">
                             Our Story
                         </span>
-                        <h1 className="mt-4 max-w-2xl font-headline text-headline-md-mobile text-primary-text sm:text-headline-lg-mobile lg:text-headline-lg">
+                        <h1 className="mt-4 max-w-[42rem] font-headline text-headline-md-mobile text-primary-text sm:text-headline-lg-mobile lg:text-headline-lg">
                             Making Second-Hand Shopping Safe, Warm, and Effortless in Bangladesh.
                         </h1>
-                        <p className="mt-4 max-w-xl font-body text-body-md leading-7 text-body-muted">
+                        <p className="mt-4 max-w-[36rem] font-body text-body-md leading-7 text-body-muted">
                             Bechedaw.com was built to replace risky classifieds with a verified
                             community marketplace where every buyer and seller feels protected.
                         </p>
                     </div>
-                    <div className="relative mx-auto w-full max-w-xl">
+                    <div className="relative mx-auto w-full max-w-[36rem]">
                         <div className="absolute -inset-2 rounded-card bg-white/70" />
                         <Image
                             src="/images/home/image_1.webp"
@@ -123,11 +123,11 @@ export default function AboutPage() {
             </section>
 
             <section className="bg-soft-mint px-5 py-12 text-center sm:py-16">
-                <div className="mx-auto max-w-3xl">
+                <div className="mx-auto max-w-[48rem]">
                     <h2 className="font-headline text-headline-md-mobile text-primary-text sm:text-headline-md">
                         Join the Bechedaw Community
                     </h2>
-                    <p className="mx-auto mt-2 max-w-xl text-body-md text-body-muted">
+                    <p className="mx-auto mt-2 max-w-[36rem] text-body-md text-body-muted">
                         Start discovering verified deals or turn your unused items into cash today.
                     </p>
                     <div className="mt-5 flex flex-wrap justify-center gap-3">
