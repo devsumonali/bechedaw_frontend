@@ -76,7 +76,7 @@ export function LoginForm() {
                                     onClick={() => setShowPassword(!showPassword)}
                                     className="absolute right-3 top-3 text-secondary-text"
                                 >
-                                    <Icon name="eye" className="size-4" />
+                                    <Icon name={showPassword ? 'eye-off' : 'eye'} className="size-4" />
                                 </button>
                             </span>
                         </label>

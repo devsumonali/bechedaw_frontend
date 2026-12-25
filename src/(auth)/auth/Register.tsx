@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { AuthPanel } from '@/(auth)/auth/AuthPanel';
 import { Icon } from '@/components/shared/icon';
+import { PasswordField } from '@/components/shared/PasswordField';
 import { assignAccountRole, registerWithEmail } from '@/services/authService';
 
 export function RegisterForm() {
@@ -142,26 +143,22 @@ export function RegisterForm() {
                             </label>
                             <label className="font-label text-label-sm">
                                 Password
-                                <input
-                                    required
+                                <PasswordField
                                     name="password"
-                                    type="password"
                                     minLength={8}
                                     autoComplete="new-password"
                                     placeholder="At least 8 characters"
-                                    className="mt-1 h-10 w-full rounded-input border border-border-subtle bg-main-background px-3 font-body text-label-md outline-none focus:border-primary"
+                                    className="h-10 w-full rounded-input border border-border-subtle bg-main-background px-3 pr-11 font-body text-label-md outline-none focus:border-primary"
                                 />
                             </label>
                             <label className="font-label text-label-sm">
                                 Confirm Password
-                                <input
-                                    required
+                                <PasswordField
                                     name="confirmPassword"
-                                    type="password"
                                     minLength={8}
                                     autoComplete="new-password"
                                     placeholder="Re-enter password"
-                                    className="mt-1 h-10 w-full rounded-input border border-border-subtle bg-main-background px-3 font-body text-label-md outline-none focus:border-primary"
+                                    className="h-10 w-full rounded-input border border-border-subtle bg-main-background px-3 pr-11 font-body text-label-md outline-none focus:border-primary"
                                 />
                             </label>
                         </div>

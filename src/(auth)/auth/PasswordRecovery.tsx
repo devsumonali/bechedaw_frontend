@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { apiRequest } from '@/services/api';
+import { PasswordField } from '@/components/shared/PasswordField';
 
 export function ForgotPasswordForm() {
     const [busy, setBusy] = useState(false);
@@ -144,24 +145,20 @@ export function ResetPasswordForm() {
                         )}
                         <label className="block text-sm">
                             New password
-                            <input
+                            <PasswordField
                                 name="password"
-                                type="password"
                                 autoComplete="new-password"
                                 minLength={8}
-                                required
-                                className="mt-1 h-11 w-full rounded-xl border border-border-subtle px-3"
+                                className="h-11 w-full rounded-xl border border-border-subtle bg-main-background px-3 pr-11 text-sm outline-none focus:border-primary"
                             />
                         </label>
                         <label className="block text-sm">
                             Confirm password
-                            <input
+                            <PasswordField
                                 name="confirmPassword"
-                                type="password"
                                 autoComplete="new-password"
                                 minLength={8}
-                                required
-                                className="mt-1 h-11 w-full rounded-xl border border-border-subtle px-3"
+                                className="h-11 w-full rounded-xl border border-border-subtle bg-main-background px-3 pr-11 text-sm outline-none focus:border-primary"
                             />
                         </label>
                         <button
