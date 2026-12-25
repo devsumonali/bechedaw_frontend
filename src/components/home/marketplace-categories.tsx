@@ -17,7 +17,7 @@ export function MarketplaceCategories({ categories }: { categories: MarketplaceC
     return (
         <section
             id="categories"
-            className="scroll-mt-24 bg-gradient-to-b from-soft-mint via-light-green-surface to-soft-mint/60 py-2xl lg:py-section"
+            className="scroll-mt-24 bg-linear-to-b from-soft-mint via-light-green-surface to-soft-mint/60 py-2xl lg:py-section"
         >
             <div className="mx-auto max-w-container-max px-lg lg:px-xl">
                 <div className="mb-2xl flex flex-col justify-between gap-md md:flex-row md:items-end">
@@ -44,7 +44,7 @@ export function MarketplaceCategories({ categories }: { categories: MarketplaceC
                             href={`/explore?category=${encodeURIComponent(category.name)}`}
                             className="group flex flex-col gap-md rounded-card border border-border-subtle bg-white-surface p-md shadow-[0_8px_30px_rgba(41,60,53,0.04)] transition-all duration-card-hover ease-card-hover hover:-translate-y-1 hover:border-primary hover:shadow-[0_16px_40px_rgba(22,133,107,0.08)]"
                         >
-                            <div className="aspect-[4/3] w-full overflow-hidden rounded-media bg-light-green-surface">
+                            <div className="aspect-4/3 w-full overflow-hidden rounded-media bg-light-green-surface">
                                 <Image
                                     src={
                                         category.image.startsWith('http')

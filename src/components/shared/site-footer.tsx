@@ -15,14 +15,14 @@ export function SiteFooter() {
             <div className="mx-auto grid max-w-container-max grid-cols-1 gap-2xl px-lg py-2xl md:grid-cols-2 lg:grid-cols-4 lg:px-xl">
                 <div className="flex flex-col items-start gap-md">
                     <Link href="/" className="flex items-center gap-sm">
-                        <span className="flex size-10 items-center justify-center rounded-md bg-gradient-to-br from-primary to-primary-hover text-white">
+                        <span className="flex size-10 items-center justify-center rounded-md bg-linear-to-br from-primary to-primary-hover text-white">
                             <Icon name="camera" className="size-5" />
                         </span>
                         <span className="font-title text-title-lg tracking-tight text-primary-text">
                             Bechedaw<span className="text-primary">.com</span>
                         </span>
                     </Link>
-                    <p className="max-w-[24rem] font-body text-body-md text-body-muted">
+                    <p className="max-w-96 font-body text-body-md text-body-muted">
                         A trusted community marketplace in Bangladesh for buying and selling quality
                         pre-owned goods with verified sellers and protected BDT payments.
                     </p>

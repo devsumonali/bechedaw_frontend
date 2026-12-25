@@ -157,7 +157,7 @@ export function ResourcePage({ resource }: { resource: string }) {
                 </div>
                 {fields.length > 0 && (
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[760px] text-left">
+                        <table className="w-full min-w-190 text-left">
                             <thead className="bg-main-background">
                                 <tr>
                                     {[...fields, 'Actions'].map((field) => (
@@ -179,7 +179,7 @@ export function ResourcePage({ resource }: { resource: string }) {
                                         {fields.map((field) => (
                                             <td
                                                 key={field}
-                                                className="max-w-[280px] truncate px-4 py-3 text-xs"
+                                                className="max-w-70 truncate px-4 py-3 text-xs"
                                                 title={String(row[field] ?? '')}
                                             >
                                                 {display(
@@ -190,9 +190,17 @@ export function ResourcePage({ resource }: { resource: string }) {
                                         ))}
                                         <td className="px-4 py-3">
                                             <div className="flex flex-wrap gap-2">
-                                                {['users', 'orders', 'listings'].includes(resource) && row._id && (
-                                                    <Link href={`/dashboard/admin/${resource}/${row._id}`} className="rounded-full border border-border-subtle px-3 py-1.5 text-xs hover:border-primary hover:bg-soft-mint">Details</Link>
-                                                )}
+                                                {['users', 'orders', 'listings'].includes(
+                                                    resource,
+                                                ) &&
+                                                    row._id && (
+                                                        <Link
+                                                            href={`/dashboard/admin/${resource}/${row._id}`}
+                                                            className="rounded-full border border-border-subtle px-3 py-1.5 text-xs hover:border-primary hover:bg-soft-mint"
+                                                        >
+                                                            Details
+                                                        </Link>
+                                                    )}
                                                 {resource === 'users' && row.role !== 'admin' && (
                                                     <button
                                                         disabled={working}

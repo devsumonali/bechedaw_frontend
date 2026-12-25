@@ -3,15 +3,15 @@ import { Icon } from '@/components/shared/icon';
 
 export function MarketplaceCta() {
     return (
-        <section className="bg-gradient-to-r from-primary to-primary-hover py-2xl text-white lg:py-16">
+        <section className="bg-linear-to-r from-primary to-primary-hover py-2xl text-white lg:py-16">
             <div className="mx-auto flex max-w-container-max flex-col items-center gap-lg px-lg text-center lg:px-xl">
                 <span className="flex size-12 items-center justify-center rounded-full border border-white/30 bg-white/10">
                     <Icon name="sparkle" className="size-5" />
                 </span>
-                <h2 className="max-w-[48rem] font-headline text-headline-md-mobile text-white lg:text-headline-md">
+                <h2 className="max-w-192 font-headline text-headline-md-mobile text-white lg:text-headline-md">
                     Ready to Discover Your Next Great Find?
                 </h2>
-                <p className="max-w-[42rem] font-body text-body-lg text-white/85">
+                <p className="max-w-168 font-body text-body-lg text-white/85">
                     Join a growing community of smart buyers and responsible sellers across
                     Bangladesh.
                 </p>

@@ -195,7 +195,7 @@ export function FeaturedListings({
                                 key={i}
                                 className="animate-pulse rounded-card border border-border-subtle bg-white-surface p-md"
                             >
-                                <div className="aspect-[4/3] rounded-media bg-soft-mint" />
+                                <div className="aspect-4/3 rounded-media bg-soft-mint" />
                                 <div className="mt-md h-4 w-20 rounded bg-light-green-surface" />
                                 <div className="mt-sm h-5 w-4/5 rounded bg-light-green-surface" />
                                 <div className="mt-md h-5 w-1/2 rounded bg-light-green-surface" />
@@ -211,7 +211,7 @@ export function FeaturedListings({
                                 className="group flex h-full flex-col justify-between gap-md rounded-card border border-border-subtle bg-white-surface p-md shadow-[0_8px_30px_rgba(41,60,53,0.05)] transition-all duration-card-hover ease-card-hover hover:-translate-y-1 hover:border-primary/60 hover:shadow-[0_16px_40px_rgba(22,133,107,0.09)]"
                             >
                                 <div className="flex flex-col gap-md">
-                                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-media bg-soft-mint">
+                                    <div className="relative aspect-4/3 w-full overflow-hidden rounded-media bg-soft-mint">
                                         <Image
                                             src={
                                                 item.image.startsWith('http')

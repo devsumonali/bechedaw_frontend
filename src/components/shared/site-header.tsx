@@ -22,7 +22,7 @@ export function SiteHeader() {
                     aria-label="Bechedaw.com home"
                     className="group flex shrink-0 items-center gap-sm rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                    <span className="flex size-10 items-center justify-center rounded-md bg-gradient-to-br from-primary to-primary-hover text-white shadow-sm transition-transform duration-state-change group-hover:scale-105">
+                    <span className="flex size-10 items-center justify-center rounded-md bg-linear-to-br from-primary to-primary-hover text-white shadow-sm transition-transform duration-state-change group-hover:scale-105">
                         <Icon name="camera" className="size-5" />
                     </span>
                     <span className="font-title text-title-lg tracking-tight text-primary-text">
@@ -62,7 +62,7 @@ export function SiteHeader() {
                     </Link>
                     <Link
                         href="/sell"
-                        className="flex h-10 items-center justify-center rounded-btn bg-gradient-to-r from-primary to-primary-hover px-lg font-label text-label-lg text-white shadow-sm transition-all hover:from-primary-hover hover:to-primary"
+                        className="flex h-10 items-center justify-center rounded-btn bg-linear-to-r from-primary to-primary-hover px-lg font-label text-label-lg text-white shadow-sm transition-all hover:from-primary-hover hover:to-primary"
                     >
                         Start Selling
                     </Link>

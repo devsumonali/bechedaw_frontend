@@ -95,10 +95,10 @@ export function DashboardFrame({
     );
     return (
         <div className="min-h-screen bg-main-background text-primary-text">
-            <aside className="fixed inset-y-0 left-0 hidden w-[250px] flex-col border-r border-border-subtle bg-white lg:flex">
+            <aside className="fixed inset-y-0 left-0 hidden w-62.5 flex-col border-r border-border-subtle bg-white lg:flex">
                 {nav}
             </aside>
-            <div className="min-h-screen lg:pl-[250px]">
+            <div className="min-h-screen lg:pl-62.5">
                 <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border-subtle bg-white px-4 sm:px-7">
                     <div>
                         <p className="text-[11px] text-secondary-text">
@@ -164,15 +164,27 @@ export function DashboardFrame({
                         <span className="hidden text-xs sm:block">{name}</span>
                     </div>
                 </header>
-                <nav aria-label={`${role} dashboard`} className="flex gap-1 overflow-x-auto border-b border-border-subtle bg-white px-3 py-2 lg:hidden">
+                <nav
+                    aria-label={`${role} dashboard`}
+                    className="flex gap-1 overflow-x-auto border-b border-border-subtle bg-white px-3 py-2 lg:hidden"
+                >
                     {items.map(([label, slug]) => (
-                        <Link key={slug} href={slug ? `${root}/${slug}` : root} className={`shrink-0 rounded-full px-3 py-2 text-xs ${active?.[1] === slug ? 'bg-soft-mint font-semibold text-primary-hover' : 'text-secondary-text hover:bg-light-green-surface'}`}>
+                        <Link
+                            key={slug}
+                            href={slug ? `${root}/${slug}` : root}
+                            className={`shrink-0 rounded-full px-3 py-2 text-xs ${active?.[1] === slug ? 'bg-soft-mint font-semibold text-primary-hover' : 'text-secondary-text hover:bg-light-green-surface'}`}
+                        >
                             {label}
                         </Link>
                     ))}
-                    <button onClick={logout} className="ml-auto shrink-0 rounded-full px-3 py-2 text-xs text-secondary-text hover:bg-soft-coral">Log out</button>
+                    <button
+                        onClick={logout}
+                        className="ml-auto shrink-0 rounded-full px-3 py-2 text-xs text-secondary-text hover:bg-soft-coral"
+                    >
+                        Log out
+                    </button>
                 </nav>
-                <main className="mx-auto max-w-[1300px] p-4 sm:p-6 lg:p-7">{children}</main>
+                <main className="mx-auto max-w-container-max p-4 sm:p-6 lg:p-7">{children}</main>
             </div>
         </div>
     );

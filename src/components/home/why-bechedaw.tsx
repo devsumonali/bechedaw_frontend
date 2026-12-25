@@ -37,14 +37,14 @@ export function WhyBechedaw() {
     return (
         <section
             id="why-bechedaw"
-            className="scroll-mt-20 bg-gradient-to-b from-light-green-surface to-main-background py-2xl lg:py-section"
+            className="scroll-mt-20 bg-linear-to-b from-light-green-surface to-main-background py-2xl lg:py-section"
         >
             <div className="mx-auto max-w-container-max px-lg lg:px-xl">
                 <div className="mb-2xl text-center">
                     <h2 className="font-headline text-headline-md-mobile text-primary-text lg:text-headline-md">
                         Why Choose Bechedaw?
                     </h2>
-                    <p className="mx-auto mt-xs max-w-[42rem] font-body text-body-lg text-body-muted">
+                    <p className="mx-auto mt-xs max-w-168 font-body text-body-lg text-body-muted">
                         Built from the ground up for safe, transparent second-hand commerce in
                         Bangladesh.
                     </p>

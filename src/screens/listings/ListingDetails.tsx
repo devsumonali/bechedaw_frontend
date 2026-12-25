@@ -290,7 +290,7 @@ export function ListingDetails({ id }: { id: string }) {
                                     key={item._id}
                                     className="overflow-hidden rounded-2xl border border-border-subtle bg-white p-2"
                                 >
-                                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
+                                    <div className="relative aspect-4/3 overflow-hidden rounded-xl">
                                         {(item.images?.[0] || fallbackImage).startsWith('data:') ? (
                                             <Image
                                                 src={item.images?.[0] || fallbackImage}

@@ -93,10 +93,10 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
         <div className="min-h-screen bg-main-background text-primary-text">
             {ready ? (
                 <>
-                    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[252px] flex-col border-r border-border-subtle bg-white-surface lg:flex">
+                    <aside className="fixed inset-y-0 left-0 z-30 hidden w-63 flex-col border-r border-border-subtle bg-white-surface lg:flex">
                         {sidebar}
                     </aside>
-                    <div className="min-h-screen lg:pl-[252px]">
+                    <div className="min-h-screen lg:pl-63">
                         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border-subtle bg-white-surface px-4 sm:px-7">
                             <button
                                 onClick={() => setMobileOpen(true)}
@@ -115,7 +115,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                                 View marketplace
                             </Link>
                         </header>
-                        <main className="mx-auto max-w-[88rem] p-4 sm:p-7">{children}</main>
+                        <main className="mx-auto max-w-352 p-4 sm:p-7">{children}</main>
                     </div>
                     {mobileOpen && (
                         <div

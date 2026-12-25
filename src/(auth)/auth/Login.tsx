@@ -38,7 +38,7 @@ export function LoginForm() {
     }
     return (
         <main className="flex min-h-[calc(100vh-10rem)] items-center justify-center bg-main-background px-4 py-10">
-            <section className="flex w-full max-w-[58rem] overflow-hidden rounded-2xl border border-border-subtle bg-white-surface shadow-[0_18px_70px_rgba(41,60,53,.08)]">
+            <section className="flex w-full max-w-232 overflow-hidden rounded-2xl border border-border-subtle bg-white-surface shadow-[0_18px_70px_rgba(41,60,53,.08)]">
                 <AuthPanel />
                 <div className="flex w-full flex-col justify-center p-7 sm:p-10 lg:w-[62%] lg:px-12">
                     <h2 className="font-headline text-headline-md text-primary-text">

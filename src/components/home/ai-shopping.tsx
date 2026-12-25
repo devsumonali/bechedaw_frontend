@@ -34,7 +34,7 @@ export function AiShopping() {
     return (
         <section
             id="ai-shopping"
-            className="overflow-hidden bg-gradient-to-br from-soft-mint via-light-green-surface to-white-surface py-2xl lg:py-section"
+            className="overflow-hidden bg-linear-to-br from-soft-mint via-light-green-surface to-white-surface py-2xl lg:py-section"
         >
             <div className="mx-auto grid max-w-container-max items-center gap-2xl px-lg lg:grid-cols-2 lg:px-xl">
                 <div className="flex flex-col items-start gap-md">
@@ -50,13 +50,13 @@ export function AiShopping() {
                     </p>
                     <Link
                         href="/ai-assistant"
-                        className="flex h-14 items-center justify-center gap-sm rounded-btn bg-gradient-to-r from-primary to-primary-hover px-xl font-label text-label-lg text-white shadow-[0_10px_24px_rgba(22,133,107,0.2)] transition-all hover:from-primary-hover hover:to-primary"
+                        className="flex h-14 items-center justify-center gap-sm rounded-btn bg-linear-to-r from-primary to-primary-hover px-xl font-label text-label-lg text-white shadow-[0_10px_24px_rgba(22,133,107,0.2)] transition-all hover:from-primary-hover hover:to-primary"
                     >
                         Try AI Assistant
                         <Icon name="arrow" className="size-4" />
                     </Link>
                 </div>
-                <div className="mx-auto w-full max-w-[36rem] rounded-card border border-border-subtle bg-white-surface p-md shadow-[0_24px_60px_rgba(41,60,53,0.1)]">
+                <div className="mx-auto w-full max-w-144 rounded-card border border-border-subtle bg-white-surface p-md shadow-[0_24px_60px_rgba(41,60,53,0.1)]">
                     <div className="flex items-center justify-between border-b border-border-subtle pb-md">
                         <div className="flex items-center gap-sm">
                             <span className="flex size-10 items-center justify-center rounded-full bg-soft-mint text-primary">

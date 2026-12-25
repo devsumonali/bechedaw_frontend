@@ -14,9 +14,9 @@ export function TrustIndicators() {
                 {items.map(([icon, title, body]) => (
                     <article
                         key={title}
-                        className="flex items-start gap-md rounded-card border border-border-subtle bg-gradient-to-br from-main-background/70 to-white-surface p-md transition-colors hover:border-primary/50"
+                        className="flex items-start gap-md rounded-card border border-border-subtle bg-linear-to-br from-main-background/70 to-white-surface p-md transition-colors hover:border-primary/50"
                     >
-                        <span className="flex size-12 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-gradient-to-br from-soft-mint to-light-green-surface text-primary">
+                        <span className="flex size-12 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-linear-to-br from-soft-mint to-light-green-surface text-primary">
                             <Icon name={icon} className="size-5" />
                         </span>
                         <div>

@@ -442,7 +442,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
             )}
             {section === 'become-seller' && application && (
                 <div className="max-w-4xl rounded-2xl border border-border-subtle bg-white p-5 sm:p-7">
-                    <div className="rounded-2xl bg-gradient-to-r from-soft-mint to-soft-peach p-5">
+                    <div className="rounded-2xl bg-linear-to-r from-soft-mint to-soft-peach p-5">
                         <span className="rounded-full bg-white px-3 py-1 text-xs">
                             ◷{' '}
                             {application.status === 'pending'
@@ -526,10 +526,20 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                                     <div>
                                         <p className="font-semibold">
                                             {section === 'orders' ? (
-                                                <Link href={`/dashboard/buyer/orders/${row._id}`} className="hover:text-primary hover:underline">
-                                                    {row.listingTitle || `Order #${String(row._id).slice(0, 10)}`}
+                                                <Link
+                                                    href={`/dashboard/buyer/orders/${row._id}`}
+                                                    className="hover:text-primary hover:underline"
+                                                >
+                                                    {row.listingTitle ||
+                                                        `Order #${String(row._id).slice(0, 10)}`}
                                                 </Link>
-                                            ) : row.title || row.listingTitle || (section === 'wishlist' || section === 'listings' ? 'Marketplace listing' : `Order #${String(row._id).slice(0, 10)}`)}
+                                            ) : (
+                                                row.title ||
+                                                row.listingTitle ||
+                                                (section === 'wishlist' || section === 'listings'
+                                                    ? 'Marketplace listing'
+                                                    : `Order #${String(row._id).slice(0, 10)}`)
+                                            )}
                                         </p>
                                         <p className="mt-1 text-xs capitalize text-secondary-text">
                                             {section === 'reviews'

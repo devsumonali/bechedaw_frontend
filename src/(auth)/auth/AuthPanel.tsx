@@ -5,7 +5,7 @@ import { Icon } from '@/components/shared/icon';
 export function AuthPanel({ register = false }: { register?: boolean }) {
     return (
         <aside
-            className={`hidden w-[38%] flex-col justify-between bg-gradient-to-br from-[#e9f5ef] to-[#fcf0e8] p-9 lg:flex ${register ? 'min-h-[620px]' : 'min-h-[560px]'}`}
+            className={`hidden w-[38%] flex-col justify-between bg-linear-to-br from-soft-mint to-[#fcf0e8] p-9 lg:flex ${register ? 'min-h-155' : 'min-h-140'}`}
         >
             <Link
                 href="/"
@@ -19,20 +19,20 @@ export function AuthPanel({ register = false }: { register?: boolean }) {
             <div>
                 {register ? (
                     <>
-                        <h1 className="max-w-[20rem] font-headline text-headline-md text-primary-text">
+                        <h1 className="max-w-80 font-headline text-headline-md text-primary-text">
                             Join Bangladesh’s Most Trusted Pre-Loved Marketplace.
                         </h1>
-                        <p className="mt-3 max-w-[22rem] font-body text-body-md text-body-muted">
+                        <p className="mt-3 max-w-88 font-body text-body-md text-body-muted">
                             Buy safely with verified community members, or share your pre-loved
                             finds with local buyers.
                         </p>
                     </>
                 ) : (
                     <>
-                        <h1 className="max-w-[20rem] font-headline text-headline-md text-primary-text">
+                        <h1 className="max-w-80 font-headline text-headline-md text-primary-text">
                             Welcome Back to Your Community Marketplace.
                         </h1>
-                        <p className="mt-3 max-w-[22rem] font-body text-body-md text-body-muted">
+                        <p className="mt-3 max-w-88 font-body text-body-md text-body-muted">
                             Track your orders, manage your wishlist, or list pre-loved items with
                             buyer protection.
                         </p>

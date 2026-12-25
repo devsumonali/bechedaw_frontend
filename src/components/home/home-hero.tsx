@@ -12,11 +12,11 @@ export function HomeHero({ onSearch }: { onSearch: (query: string, category: str
         >
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-28 -right-24 size-[460px] rounded-full bg-soft-mint opacity-80 blur-3xl"
+                className="pointer-events-none absolute -top-28 -right-24 size-115 rounded-full bg-soft-mint opacity-80 blur-3xl"
             />
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-28 left-8 size-[340px] rounded-full bg-soft-peach opacity-75 blur-3xl"
+                className="pointer-events-none absolute -bottom-28 left-8 size-85 rounded-full bg-soft-peach opacity-75 blur-3xl"
             />
             <div className="relative mx-auto grid max-w-container-max grid-cols-1 items-center gap-xl px-lg lg:grid-cols-12 lg:gap-2xl lg:px-xl">
                 <div className="flex flex-col gap-lg lg:col-span-7">
@@ -29,11 +29,11 @@ export function HomeHero({ onSearch }: { onSearch: (query: string, category: str
                     </div>
                     <h1 className="font-display text-display-lg-mobile text-primary-text lg:text-display-lg">
                         Find Great Deals. Give Good Things a{' '}
-                        <span className="bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent">
+                        <span className="bg-linear-to-r from-primary to-primary-hover bg-clip-text text-transparent">
                             New Life.
                         </span>
                     </h1>
-                    <p className="max-w-[36rem] text-pretty font-body text-body-lg text-body-muted">
+                    <p className="max-w-144 text-pretty font-body text-body-lg text-body-muted">
                         Discover pre-loved treasures, shop smarter, and give your unused items a new
                         home with a trusted community.
                     </p>
@@ -50,7 +50,7 @@ export function HomeHero({ onSearch }: { onSearch: (query: string, category: str
                                 .getElementById('featured')
                                 ?.scrollIntoView({ behavior: 'smooth' });
                         }}
-                        className="flex max-w-[42rem] flex-col items-stretch gap-sm rounded-btn border border-border-subtle bg-white-surface/95 p-sm shadow-[0_14px_40px_rgba(41,60,53,0.07)] backdrop-blur-sm transition-all focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 sm:flex-row sm:items-center"
+                        className="flex max-w-168 flex-col items-stretch gap-sm rounded-btn border border-border-subtle bg-white-surface/95 p-sm shadow-[0_14px_40px_rgba(41,60,53,0.07)] backdrop-blur-sm transition-all focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 sm:flex-row sm:items-center"
                     >
                         <div className="relative flex flex-1 items-center">
                             <Icon name="search" className="ml-md size-4 shrink-0 text-primary" />
@@ -79,7 +79,7 @@ export function HomeHero({ onSearch }: { onSearch: (query: string, category: str
                         </select>
                         <button
                             type="submit"
-                            className="flex h-12 shrink-0 items-center justify-center gap-xs rounded-btn bg-gradient-to-r from-primary to-primary-hover px-xl font-label text-label-lg text-white shadow-sm transition-all hover:from-primary-hover hover:to-primary"
+                            className="flex h-12 shrink-0 items-center justify-center gap-xs rounded-btn bg-linear-to-r from-primary to-primary-hover px-xl font-label text-label-lg text-white shadow-sm transition-all hover:from-primary-hover hover:to-primary"
                         >
                             Search
                         </button>
@@ -87,7 +87,7 @@ export function HomeHero({ onSearch }: { onSearch: (query: string, category: str
                     <div className="flex flex-wrap items-center gap-md pt-xs">
                         <Link
                             href="#featured"
-                            className="flex h-14 items-center justify-center gap-sm rounded-btn bg-gradient-to-r from-primary to-primary-hover px-xl font-label text-label-lg text-white shadow-[0_10px_24px_rgba(22,133,107,0.2)] transition-all hover:from-primary-hover hover:to-primary"
+                            className="flex h-14 items-center justify-center gap-sm rounded-btn bg-linear-to-r from-primary to-primary-hover px-xl font-label text-label-lg text-white shadow-[0_10px_24px_rgba(22,133,107,0.2)] transition-all hover:from-primary-hover hover:to-primary"
                         >
                             Explore Listings
                             <Icon name="arrow" className="size-4" />
@@ -101,13 +101,13 @@ export function HomeHero({ onSearch }: { onSearch: (query: string, category: str
                     </div>
                 </div>
                 <div className="relative lg:col-span-5">
-                    <div className="overflow-hidden rounded-xl border border-border-subtle bg-gradient-to-br from-white-surface to-soft-mint/40 p-sm shadow-[0_24px_56px_rgba(41,60,53,0.1)]">
+                    <div className="overflow-hidden rounded-xl border border-border-subtle bg-linear-to-br from-white-surface to-soft-mint/40 p-sm shadow-[0_24px_56px_rgba(41,60,53,0.1)]">
                         <Image
                             src="/images/home/image_1.webp"
                             alt="Curated pre-loved camera, smartphone, lamp, and books on a warm sunlit table"
                             width={1200}
                             height={900}
-                            className="aspect-[4/3] w-full rounded-media object-cover"
+                            className="aspect-4/3 w-full rounded-media object-cover"
                         />
                     </div>
                     <div className="absolute -bottom-6 -left-6 hidden items-center gap-md rounded-card border border-border-subtle bg-white-surface/95 p-sm pr-lg shadow-[0_16px_38px_rgba(41,60,53,0.12)] backdrop-blur-md sm:flex">
@@ -131,7 +131,7 @@ export function HomeHero({ onSearch }: { onSearch: (query: string, category: str
                         </span>
                     </div>
                     <div className="absolute -right-4 -top-4 hidden items-center gap-sm rounded-btn border border-border-subtle bg-white-surface/95 px-md py-sm shadow-[0_14px_32px_rgba(41,60,53,0.1)] backdrop-blur-md sm:flex">
-                        <span className="flex size-8 items-center justify-center rounded-full border border-border-subtle bg-gradient-to-br from-soft-mint to-light-green-surface text-primary">
+                        <span className="flex size-8 items-center justify-center rounded-full border border-border-subtle bg-linear-to-br from-soft-mint to-light-green-surface text-primary">
                             <Icon name="badge" className="size-4" />
                         </span>
                         <div>
