@@ -207,8 +207,13 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                 )}
             </div>
             {error && (
-                <p role="alert" className="mb-4 rounded-xl bg-soft-coral p-3 text-sm">
-                    {error}
+                <p role="alert" className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-soft-coral p-3 text-sm">
+                    <span>{error}</span>
+                    {/sign in|session/i.test(error) && (
+                        <Link href="/login" className="font-semibold text-primary underline underline-offset-2">
+                            Sign in again
+                        </Link>
+                    )}
                 </p>
             )}
             {message && (
@@ -224,7 +229,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                 (section === 'become-seller' && !application)) && (
                 <form
                     onSubmit={submit}
-                    className="max-w-3xl space-y-4 rounded-2xl border border-border-subtle bg-white p-5 sm:p-7"
+                    className="w-full max-w-3xl space-y-4 rounded-2xl border border-border-subtle bg-white p-5 sm:p-7"
                 >
                     {section === 'profile' && (
                         <>
@@ -441,7 +446,7 @@ export function DashboardSection({ role }: { role: 'buyer' | 'seller' }) {
                 </form>
             )}
             {section === 'become-seller' && application && (
-                <div className="max-w-4xl rounded-2xl border border-border-subtle bg-white p-5 sm:p-7">
+                <div className="w-full max-w-4xl rounded-2xl border border-border-subtle bg-white p-5 sm:p-7">
                     <div className="rounded-2xl bg-linear-to-r from-soft-mint to-soft-peach p-5">
                         <span className="rounded-full bg-white px-3 py-1 text-xs">
                             ◷{' '}
@@ -697,7 +702,7 @@ function Field({
                 type={type}
                 defaultValue={defaultValue}
                 {...props}
-                className="mt-1 h-11 w-full rounded-xl border border-border-subtle px-3 outline-primary"
+            className="mt-1 h-11 w-full min-w-0 rounded-xl border border-border-subtle px-3 outline-primary"
             />
         </label>
     );
