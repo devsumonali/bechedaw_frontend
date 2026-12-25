@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
     return (
-        <html lang="en" className="h-full antialiased">
+        <html lang="en" className="h-full antialiased" data-scroll-behavior="smooth">
             <head>
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
                     rel="stylesheet"
                 />
             </head>
-            <body className="flex min-h-full flex-col">
+            <body className="flex min-h-full flex-col" suppressHydrationWarning>
                 <MainLayout>{children}</MainLayout>
             </body>
         </html>

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Icon } from '@/components/shared/icon';
 
@@ -13,6 +14,7 @@ const links = [
 ];
 
 export function SiteHeader() {
+    const pathname = usePathname();
     const [open, setOpen] = useState(false);
     return (
         <header className="sticky top-0 z-50 border-b border-border-subtle bg-white-surface/90 shadow-[0_4px_20px_rgba(41,60,53,0.03)] backdrop-blur-md">
@@ -30,15 +32,19 @@ export function SiteHeader() {
                     </span>
                 </Link>
                 <nav aria-label="Primary Navigation" className="hidden items-center gap-lg lg:flex">
-                    {links.map(([label, href], index) => (
+                    {links.map(([label, href]) => {
+                        const isActive = pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+                        return (
                         <Link
                             key={label}
                             href={href}
-                            className={`rounded-btn px-sm py-xs font-label text-label-lg transition-colors duration-state-change ${index === 0 ? 'bg-soft-mint text-primary-hover' : 'text-primary-text hover:bg-light-green-surface hover:text-primary'}`}
+                            aria-current={isActive ? 'page' : undefined}
+                            className={`rounded-btn px-sm py-xs font-label text-label-lg transition-colors duration-state-change ${isActive ? 'bg-soft-mint font-semibold text-primary-hover hover:bg-soft-mint' : 'text-primary-text hover:bg-light-green-surface hover:text-primary'}`}
                         >
                             {label}
                         </Link>
-                    ))}
+                        );
+                    })}
                 </nav>
                 <div className="hidden shrink-0 items-center gap-sm md:flex">
                     <Link
@@ -80,16 +86,20 @@ export function SiteHeader() {
             {open && (
                 <div className="border-t border-border-subtle bg-white-surface px-lg py-lg lg:hidden">
                     <nav aria-label="Mobile Navigation" className="flex flex-col gap-md">
-                        {links.map(([label, href], index) => (
+                        {links.map(([label, href]) => {
+                            const isActive = pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+                            return (
                             <Link
                                 key={label}
                                 href={href}
                                 onClick={() => setOpen(false)}
-                                className={`font-label text-label-lg ${index === 0 ? 'text-primary' : 'text-primary-text'}`}
+                                aria-current={isActive ? 'page' : undefined}
+                                className={`rounded-xl px-3 py-2 font-label text-label-lg transition-colors ${isActive ? 'bg-soft-mint font-semibold text-primary-hover' : 'text-primary-text hover:bg-light-green-surface hover:text-primary'}`}
                             >
                                 {label}
                             </Link>
-                        ))}
+                            );
+                        })}
                         <div className="flex flex-wrap gap-sm border-t border-border-subtle pt-md">
                             <Link
                                 href="/login"

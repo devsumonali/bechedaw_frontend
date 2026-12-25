@@ -67,12 +67,12 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             </Link>
             <nav aria-label="Admin navigation" className="flex-1 space-y-1 px-3 py-3">
                 {items.map((item) => (
-                        <Link
+                    <Link
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileOpen(false)}
                         aria-current={active?.href === item.href ? 'page' : undefined}
-                            className={`flex items-center gap-3 rounded-btn px-3 py-2.5 font-label text-label-md transition-colors ${active?.href === item.href ? 'bg-soft-mint font-semibold text-primary-hover' : 'text-primary-text hover:bg-light-green-surface'}`}
+                        className={`flex items-center gap-3 rounded-btn px-3 py-2.5 font-label text-label-md transition-colors ${active?.href === item.href ? 'bg-soft-mint font-semibold text-primary-hover hover:bg-soft-mint' : 'text-primary-text hover:bg-light-green-surface hover:text-primary'}`}
                     >
                         <Icon name={item.icon} className="size-4 shrink-0" />
                         <span>{item.label}</span>

@@ -76,7 +76,8 @@ export function DashboardFrame({
                     <Link
                         key={slug}
                         href={slug ? `${root}/${slug}` : root}
-                        className={`flex cursor-pointer items-center gap-3 rounded-full px-3 py-2.5 text-sm transition-colors hover:bg-light-green-surface ${active?.[1] === slug ? 'bg-soft-mint font-semibold text-primary-hover' : ''}`}
+                        aria-current={active?.[1] === slug ? 'page' : undefined}
+                        className={`flex cursor-pointer items-center gap-3 rounded-full px-3 py-2.5 text-sm transition-colors ${active?.[1] === slug ? 'bg-soft-mint font-semibold text-primary-hover hover:bg-soft-mint' : 'text-primary-text hover:bg-light-green-surface hover:text-primary'}`}
                     >
                         <Icon name={icon as 'sparkle'} className="size-4" />
                         {label}
@@ -172,7 +173,8 @@ export function DashboardFrame({
                         <Link
                             key={slug}
                             href={slug ? `${root}/${slug}` : root}
-                            className={`shrink-0 rounded-full px-3 py-2 text-xs ${active?.[1] === slug ? 'bg-soft-mint font-semibold text-primary-hover' : 'text-secondary-text hover:bg-light-green-surface'}`}
+                        aria-current={active?.[1] === slug ? 'page' : undefined}
+                        className={`shrink-0 rounded-full px-3 py-2 text-xs transition-colors ${active?.[1] === slug ? 'bg-soft-mint font-semibold text-primary-hover hover:bg-soft-mint' : 'text-secondary-text hover:bg-light-green-surface hover:text-primary'}`}
                         >
                             {label}
                         </Link>
