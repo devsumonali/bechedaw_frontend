@@ -1,21 +1,24 @@
 'use client';
 
+import { MotionConfig } from 'motion/react';
 import { usePathname } from 'next/navigation';
-import { SiteHeader } from '@/components/shared/site-header';
+import { Toaster } from 'sonner';
 import { SiteFooter } from '@/components/shared/site-footer';
+import { SiteHeader } from '@/components/shared/site-header';
+import { SessionProvider } from '@/providers/session';
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
-    const bare = pathname.startsWith('/dashboard/');
+    // Dashboards bring their own navigation.
+    const isDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
     return (
-        <>
-            <div className={bare ? 'hidden' : 'contents'}>
-                <SiteHeader />
-            </div>
-            <div className="flex-1">{children}</div>
-            <div className={bare ? 'hidden' : 'contents'}>
-                <SiteFooter />
-            </div>
-        </>
+        <MotionConfig reducedMotion="user">
+            <SessionProvider>
+                {!isDashboard && <SiteHeader />}
+                <div className="flex-1">{children}</div>
+                {!isDashboard && <SiteFooter />}
+                <Toaster position="top-center" richColors closeButton />
+            </SessionProvider>
+        </MotionConfig>
     );
 }

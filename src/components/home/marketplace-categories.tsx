@@ -1,19 +1,46 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { Icon } from '@/components/shared/icon';
+import { Reveal } from '@/components/shared/reveal';
+import { Photo } from '@/components/ui/media';
+import { count } from '@/lib/format';
+import type { Category } from '@/lib/types';
 
-export type MarketplaceCategory = { name: string; count: number; image: string };
+export function CategoryCard({ category }: { category: Category }) {
+    return (
+        <Link
+            href={`/explore?category=${encodeURIComponent(category._id)}`}
+            className="group flex h-full flex-col gap-md rounded-card border border-border-subtle bg-white-surface p-md shadow-[0_8px_30px_rgba(41,60,53,0.04)] transition-all duration-card-hover ease-card-hover hover:-translate-y-1 hover:border-primary hover:shadow-[0_16px_40px_rgba(22,133,107,0.08)]"
+        >
+            <div className="relative aspect-4/3 overflow-hidden rounded-media bg-light-green-surface">
+                <Photo
+                    src={category.image}
+                    alt=""
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-card-hover group-hover:scale-105"
+                />
+            </div>
+            <div className="flex flex-1 items-start justify-between gap-md px-xs">
+                <div>
+                    <h3 className="font-title text-title-lg text-primary-text">{category.name}</h3>
+                    {category.description && (
+                        <p className="mt-0.5 line-clamp-2 text-label-lg font-normal text-body-muted">
+                            {category.description}
+                        </p>
+                    )}
+                    <p className="mt-1 text-label-lg tabular-nums text-primary-hover">
+                        {count(category.count)} {category.count === 1 ? 'listing' : 'listings'}
+                    </p>
+                </div>
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-soft-mint text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                    <Icon name="diagonal" className="size-4" />
+                </span>
+            </div>
+        </Link>
+    );
+}
 
-export const starterCategories: MarketplaceCategory[] = [
-    { name: 'Electronics', count: 1420, image: 'image_3.webp' },
-    { name: 'Furniture', count: 860, image: 'image_4.webp' },
-    { name: 'Vehicles', count: 510, image: 'image_5.webp' },
-    { name: 'Books', count: 1190, image: 'image_6.webp' },
-    { name: 'Fashion', count: 940, image: 'image_7.webp' },
-    { name: 'Home Appliances', count: 635, image: 'image_8.webp' },
-];
-
-export function MarketplaceCategories({ categories }: { categories: MarketplaceCategory[] }) {
+export function MarketplaceCategories({ categories }: { categories: Category[] }) {
+    if (!categories.length) return null;
     return (
         <section
             id="categories"
@@ -25,53 +52,23 @@ export function MarketplaceCategories({ categories }: { categories: MarketplaceC
                         <h2 className="font-headline text-headline-md-mobile text-primary-text lg:text-headline-md">
                             Explore by Category
                         </h2>
-                        <p className="mt-xs font-body text-body-lg text-body-muted">
+                        <p className="mt-xs text-body-lg text-body-muted">
                             Find exactly what you need, all in one place.
                         </p>
                     </div>
                     <Link
                         href="/categories"
-                        className="flex h-12 self-start items-center justify-center gap-xs rounded-btn border border-border-subtle bg-white-surface px-lg font-label text-label-lg text-primary-text shadow-sm transition-colors hover:border-primary hover:bg-soft-mint md:self-auto"
+                        className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:underline"
                     >
                         Browse all categories
-                        <Icon name="arrow" className="size-4 text-primary" />
+                        <Icon name="arrow" className="size-4" />
                     </Link>
                 </div>
-                <div className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-3">
-                    {categories.map((category) => (
-                        <Link
-                            key={category.name}
-                            href={`/explore?category=${encodeURIComponent(category.name)}`}
-                            className="group flex flex-col gap-md rounded-card border border-border-subtle bg-white-surface p-md shadow-[0_8px_30px_rgba(41,60,53,0.04)] transition-all duration-card-hover ease-card-hover hover:-translate-y-1 hover:border-primary hover:shadow-[0_16px_40px_rgba(22,133,107,0.08)]"
-                        >
-                            <div className="aspect-4/3 w-full overflow-hidden rounded-media bg-light-green-surface">
-                                <Image
-                                    src={
-                                        category.image.startsWith('http')
-                                            ? category.image
-                                            : `/images/home/${category.image}`
-                                    }
-                                    alt={category.name}
-                                    width={640}
-                                    height={480}
-                                    unoptimized
-                                    className="h-full w-full object-cover transition-transform duration-card-hover group-hover:scale-105"
-                                />
-                            </div>
-                            <div className="flex items-center justify-between px-xs">
-                                <div>
-                                    <h3 className="font-title text-title-md text-primary-text">
-                                        {category.name}
-                                    </h3>
-                                    <p className="font-label text-label-md tabular-nums text-body-muted">
-                                        {category.count.toLocaleString('en-BD')} listings
-                                    </p>
-                                </div>
-                                <span className="flex size-10 items-center justify-center rounded-btn bg-soft-mint text-primary-text transition-colors group-hover:bg-primary group-hover:text-white">
-                                    <Icon name="diagonal" className="size-4" />
-                                </span>
-                            </div>
-                        </Link>
+                <div className="grid gap-lg sm:grid-cols-2 lg:grid-cols-3">
+                    {categories.slice(0, 6).map((category, index) => (
+                        <Reveal key={category._id} delay={(index % 3) * 0.06}>
+                            <CategoryCard category={category} />
+                        </Reveal>
                     ))}
                 </div>
             </div>

@@ -1,4 +1,5 @@
 import { Icon } from '@/components/shared/icon';
+import { Reveal } from '@/components/shared/reveal';
 
 const reasons = [
     [
@@ -14,7 +15,7 @@ const reasons = [
     [
         'lock',
         'Secure Payments',
-        'Pay with bKash, Nagad, cards via SSLCommerz, or Stripe with order tracking.',
+        'Pay with bKash, Nagad, or cards through SSLCommerz, and follow your order until it arrives.',
     ],
     [
         'people',
@@ -50,10 +51,10 @@ export function WhyBechedaw() {
                     </p>
                 </div>
                 <div className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-3">
-                    {reasons.map(([icon, title, body]) => (
+                    {reasons.map(([icon, title, body], index) => (
+                        <Reveal key={title} delay={index * 0.06}>
                         <article
-                            key={title}
-                            className="flex items-start gap-md rounded-card border border-border-subtle bg-white-surface p-lg shadow-[0_8px_30px_rgba(41,60,53,0.04)] transition-all duration-card-hover hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(22,133,107,0.08)]"
+                            className="h-full flex items-start gap-md rounded-card border border-border-subtle bg-white-surface p-lg shadow-[0_8px_30px_rgba(41,60,53,0.04)] transition-all duration-card-hover hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(22,133,107,0.08)]"
                         >
                             <span className="flex size-12 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-soft-mint text-primary">
                                 <Icon name={icon} className="size-5" />
@@ -67,6 +68,7 @@ export function WhyBechedaw() {
                                 </p>
                             </div>
                         </article>
+                        </Reveal>
                     ))}
                 </div>
             </div>

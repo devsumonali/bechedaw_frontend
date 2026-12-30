@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { apiRequest } from '@/services/api';
+import { errorMessage } from '@/lib/format';
+import { passwordProblem, requestPasswordReset, resetPassword } from '@/services/authService';
 import { PasswordField } from '@/components/shared/PasswordField';
 
 export function ForgotPasswordForm() {
@@ -16,16 +17,10 @@ export function ForgotPasswordForm() {
         setError('');
         const email = String(new FormData(event.currentTarget).get('email'));
         try {
-            await apiRequest('/api/auth/forget-password', {
-                method: 'POST',
-                body: JSON.stringify({
-                    email,
-                    redirectTo: `${window.location.origin}/reset-password`,
-                }),
-            });
+            await requestPasswordReset(email);
             setSent(true);
         } catch (e) {
-            setError(e instanceof Error ? e.message : 'Could not request a password reset.');
+            setError(errorMessage(e, 'Could not request a password reset.'));
         } finally {
             setBusy(false);
         }
@@ -91,8 +86,9 @@ export function ResetPasswordForm() {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
         const password = String(form.get('password') || '');
-        if (password.length < 8) {
-            setError('Password must have at least 8 characters.');
+        const problem = passwordProblem(password);
+        if (problem) {
+            setError(problem);
             return;
         }
         if (password !== form.get('confirmPassword')) {
@@ -102,13 +98,10 @@ export function ResetPasswordForm() {
         setBusy(true);
         setError('');
         try {
-            await apiRequest('/api/auth/reset-password', {
-                method: 'POST',
-                body: JSON.stringify({ newPassword: password, token }),
-            });
+            await resetPassword(password, token);
             setDone(true);
         } catch (e) {
-            setError(e instanceof Error ? e.message : 'This reset link is invalid or expired.');
+            setError(errorMessage(e, 'This reset link is invalid or expired.'));
         } finally {
             setBusy(false);
         }
@@ -148,7 +141,7 @@ export function ResetPasswordForm() {
                             <PasswordField
                                 name="password"
                                 autoComplete="new-password"
-                                minLength={8}
+                                minLength={6}
                                 className="h-11 w-full rounded-xl border border-border-subtle bg-main-background px-3 pr-11 text-sm outline-none focus:border-primary"
                             />
                         </label>
@@ -157,7 +150,7 @@ export function ResetPasswordForm() {
                             <PasswordField
                                 name="confirmPassword"
                                 autoComplete="new-password"
-                                minLength={8}
+                                minLength={6}
                                 className="h-11 w-full rounded-xl border border-border-subtle bg-main-background px-3 pr-11 text-sm outline-none focus:border-primary"
                             />
                         </label>

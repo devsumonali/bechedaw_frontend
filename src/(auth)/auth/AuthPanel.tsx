@@ -48,7 +48,7 @@ export function AuthPanel({ register = false }: { register?: boolean }) {
             </div>
             <p className="flex items-center gap-2 font-label text-label-sm text-primary-hover">
                 <Icon name="shield" className="size-4" />
-                Protected by SSLCommerz &amp; Stripe
+                Payments protected by SSLCommerz
             </p>
         </aside>
     );

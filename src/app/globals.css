@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* daisyUI supplies dialogs, toggles, loading, and skeletons. The d- prefix keeps its class names
+   apart from the Bechedaw design system, which stays in charge of colour and type. */
+@plugin "daisyui" {
+  themes: false;
+  prefix: d-;
+  include: modal, toggle, loading, skeleton;
+}
+
 @layer base {
   button {
     @apply cursor-pointer;
@@ -23,6 +31,10 @@
   --color-body-muted: #5a6660;
   --color-muted-text: #a0aaa3;
   --color-border-subtle: #d1d3cc;
+  --color-success: #20825e;
+  --color-warning: #966b2c;
+  --color-danger: #b55751;
+  --color-danger-hover: #9a4640;
   --font-display: "Manrope", sans-serif;
   --font-headline: "Manrope", sans-serif;
   --font-title: "Manrope", sans-serif;
@@ -36,6 +48,14 @@
   --text-display-lg-mobile--line-height: 34px;
   --text-display-lg-mobile--letter-spacing: -0.6px;
   --text-display-lg-mobile--font-weight: 800;
+  --text-headline-lg: 40px;
+  --text-headline-lg--line-height: 48px;
+  --text-headline-lg--letter-spacing: -0.8px;
+  --text-headline-lg--font-weight: 800;
+  --text-headline-lg-mobile: 26px;
+  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile--letter-spacing: -0.5px;
+  --text-headline-lg-mobile--font-weight: 800;
   --text-headline-md: 28px;
   --text-headline-md--line-height: 36px;
   --text-headline-md--letter-spacing: -0.5px;
@@ -84,5 +104,50 @@
   --ease-card-hover: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* Values daisyUI components read. */
+:root {
+  --color-base-100: #ffffff;
+  --color-base-200: #fff9f1;
+  --color-base-300: #e9f5ef;
+  --color-base-content: #293c35;
+  --radius-box: 22px;
+  --radius-selector: 60px;
+  --size-selector: 4px;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
 html { scroll-behavior: smooth; }
 body { min-height: 100vh; margin: 0; background: #fff9f1; color: #293c35; font-family: "Inter", sans-serif; }
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #16856b;
+  outline-offset: 2px;
+}
+
+@utility field {
+  height: 2.75rem;
+  width: 100%;
+  border-radius: var(--radius-input, 16px);
+  border: 1px solid #d1d3cc;
+  background: #ffffff;
+  padding-inline: 1rem;
+  font-size: 15px;
+  color: #293c35;
+  outline: none;
+  transition: border-color 150ms, box-shadow 150ms;
+  &::placeholder { color: #77847d; }
+  &:focus { border-color: #16856b; box-shadow: 0 0 0 3px rgb(22 133 107 / 0.14); }
+  &:disabled { background: #f3f8f3; cursor: not-allowed; }
+  &:is(textarea) { height: auto; padding-block: 0.75rem; line-height: 1.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

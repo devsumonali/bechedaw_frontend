@@ -1,5 +1,5 @@
-import { AdminLayout } from '@/layouts/AdminLayout';
+import { DashboardShell } from '@/(dashboard)/dashboard/shared/Shell';
 
-export default function AdminDashboardLayout({ children }: LayoutProps<'/dashboard/admin'>) {
-    return <AdminLayout>{children}</AdminLayout>;
+export default function AdminLayout({ children }: LayoutProps<'/dashboard/admin'>) {
+    return <DashboardShell role="admin">{children}</DashboardShell>;
 }

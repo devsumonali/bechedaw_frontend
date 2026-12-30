@@ -1,15 +1,23 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { AuthPanel } from '@/(auth)/auth/AuthPanel';
 import { Icon } from '@/components/shared/icon';
 import { FcGoogle } from 'react-icons/fc';
-import { getCurrentSession, signInWithEmail, signInWithGoogle } from '@/services/authService';
+import { errorMessage } from '@/lib/format';
+import { safeNext } from '@/lib/site';
+import { signInWithEmail, signInWithGoogle } from '@/services/authService';
 
 export function LoginForm() {
     const [busy, setBusy] = useState(false);
-    const [error, setError] = useState('');
+    const params = useSearchParams();
+    // "/dashboard" opens the dashboard that belongs to the account's role.
+    const destination = safeNext(params.get('next')) || '/dashboard';
+    const [error, setError] = useState(
+        params.get('error') ? 'Google sign-in was not completed. Please try again.' : '',
+    );
     const [showPassword, setShowPassword] = useState(false);
     async function submit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -22,18 +30,9 @@ export function LoginForm() {
                 String(form.get('password')),
                 form.get('remember') === 'on',
             );
-            const session = await getCurrentSession();
-            const role = session?.user?.role;
-            window.location.assign(
-                role === 'admin'
-                    ? '/dashboard/admin'
-                    : role === 'seller'
-                      ? '/dashboard/seller'
-                      : '/dashboard/buyer',
-            );
+            window.location.assign(destination);
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : 'Unable to connect to the API.');
-        } finally {
+            setError(errorMessage(cause, 'You could not be signed in.'));
             setBusy(false);
         }
     }
@@ -114,16 +113,11 @@ export function LoginForm() {
                         type="button"
                         onClick={async () => {
                             try {
-                                const data = await signInWithGoogle(
-                                    `${window.location.origin}/dashboard/buyer`,
+                                window.location.assign(
+                                    await signInWithGoogle(`${window.location.origin}${destination}`),
                                 );
-                                if (data.url) window.location.assign(data.url);
                             } catch (cause) {
-                                setError(
-                                    cause instanceof Error
-                                        ? cause.message
-                                        : 'Google sign-in is not configured.',
-                                );
+                                setError(errorMessage(cause, 'Google sign-in is not available.'));
                             }
                         }}
                         className="flex h-10 w-full items-center justify-center gap-2 rounded-btn border border-border-subtle font-label text-label-md text-primary-text hover:bg-main-background"

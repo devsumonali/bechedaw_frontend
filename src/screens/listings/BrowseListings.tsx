@@ -1,458 +1,314 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
+import { ListingCard } from '@/components/listings/ListingCard';
 import { Icon } from '@/components/shared/icon';
-import { apiRequest } from '@/services/api';
+import { Button } from '@/components/ui/button';
+import { EmptyState, ErrorState, ListingGridSkeleton } from '@/components/ui/feedback';
+import { PageIntro } from '@/components/ui/page-intro';
+import { Pagination } from '@/components/ui/pagination';
+import { useApi } from '@/hooks/use-api';
+import { conditions, count } from '@/lib/format';
+import type { Category, ListingCardData, Page } from '@/lib/types';
 
-type Listing = {
-    _id: string;
-    title: string;
-    description?: string;
-    images?: string[];
-    image?: string;
-    price: number;
-    condition?: string;
-    location?: string;
-};
-type Result = {
-    success: boolean;
-    data: Listing[];
-    pagination: { page: number; pages: number; total: number };
-};
-type Category = { _id: string; name: string; count?: number };
-const money = (amount: number) => `৳${Number(amount || 0).toLocaleString('en-BD')}`;
-const conditions = [
-    ['new', 'New'],
-    ['like-new', 'Like New'],
-    ['used', 'Gently Used'],
-    ['refurbished', 'Refurbished'],
+const PAGE_SIZE = 12;
+const sorts = [
+    ['newest', 'Newest listed'],
+    ['featured', 'Featured first'],
+    ['popular', 'Most viewed'],
+    ['price-low', 'Price: low to high'],
+    ['price-high', 'Price: high to low'],
 ];
+const filterNames = ['q', 'category', 'condition', 'minPrice', 'maxPrice', 'location'] as const;
 
+/** The address bar holds every filter, so a search can be shared, refreshed, and undone with Back. */
 export function BrowseListings() {
+    const router = useRouter();
     const params = useSearchParams();
-    const [items, setItems] = useState<Listing[]>([]);
-    const [categories, setCategories] = useState<Category[]>([]);
-    const [q, setQ] = useState(params.get('q') || params.get('search') || '');
-    const [category, setCategory] = useState(params.get('category') || '');
-    const [condition, setCondition] = useState('');
-    const [sort, setSort] = useState('newest');
-    const [minPrice, setMinPrice] = useState('');
-    const [maxPrice, setMaxPrice] = useState('');
-    const [location, setLocation] = useState('');
-    const [page, setPage] = useState(1);
-    const [pages, setPages] = useState(0);
-    const [total, setTotal] = useState(0);
-    const [busy, setBusy] = useState(true);
-    const [error, setError] = useState('');
-    const [listView, setListView] = useState(false);
+    const [isList, setList] = useState(false);
+    const [isFilterOpen, setFilterOpen] = useState(false);
+    const value = (name: string) => params.get(name) ?? '';
+    const sort = value('sort') || 'newest';
+    const page = Math.max(1, Number(value('page')) || 1);
+    const chosenConditions = value('condition').split(',').filter(Boolean);
 
-    useEffect(() => {
-        let live = true;
-        apiRequest<{ data: Category[] }>('/api/categories')
-            .then((r) => {
-                if (live) setCategories(r.data || []);
-            })
-            .catch(() => {
-                if (live) setCategories([]);
-            });
-        return () => {
-            live = false;
-        };
-    }, []);
+    const query = new URLSearchParams({ sort, page: String(page), limit: String(PAGE_SIZE) });
+    for (const name of filterNames) if (value(name)) query.set(name, value(name));
+    const { data, error, loading, reload } = useApi<Page<ListingCardData>>(
+        `/api/listings?${query}`,
+    );
+    const { data: categoryData } = useApi<{ data: Category[] }>('/api/categories');
+    const categories = categoryData?.data ?? [];
+    const activeCategory = categories.find(
+        (item) =>
+            item._id === value('category') ||
+            item.name.toLowerCase() === value('category').toLowerCase(),
+    );
+    const listings = data?.data;
+    const info = data?.pagination;
+    const activeFilters = filterNames.filter((name) => value(name)).length;
 
-    useEffect(() => {
-        let live = true;
-        const load = async () => {
-            setBusy(true);
-            const query = new URLSearchParams({
-                q,
-                category,
-                condition,
-                sort,
-                minPrice,
-                maxPrice,
-                location,
-                page: String(page),
-                limit: '12',
-            });
-            try {
-                const result = await apiRequest<Result>(`/api/listings?${query}`);
-                if (live) {
-                    setItems(result.data || []);
-                    setPages(result.pagination?.pages || 0);
-                    setTotal(result.pagination?.total || result.data?.length || 0);
-                    setError('');
-                }
-            } catch (e) {
-                if (live) setError(e instanceof Error ? e.message : 'Unable to load listings.');
-            } finally {
-                if (live) setBusy(false);
-            }
-        };
-        void load();
-        return () => {
-            live = false;
-        };
-    }, [q, category, condition, sort, minPrice, maxPrice, location, page]);
-
-    const inputClass =
-        'mt-1 h-11 w-full rounded-xl border border-border-subtle bg-white px-3 text-sm text-primary-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10';
-    const setFilter = (setter: (value: string) => void, value: string) => {
-        setter(value);
-        setPage(1);
+    function update(changes: Record<string, string>) {
+        const next = new URLSearchParams(params);
+        next.delete('page');
+        for (const [name, text] of Object.entries(changes))
+            if (text) next.set(name, text);
+            else next.delete(name);
+        router.push(`/explore${next.size ? `?${next}` : ''}`, { scroll: 'page' in changes });
+    }
+    const readForm = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        return Object.fromEntries(
+            [...new FormData(event.currentTarget)].map(([name, text]) => [name, String(text).trim()]),
+        );
     };
 
+    const grid = isList ? 'grid-cols-1' : 'sm:grid-cols-2 xl:grid-cols-3';
     return (
-        <main className="min-h-screen bg-main-background pb-16">
-            <section className="border-b border-border-subtle bg-linear-to-r from-soft-mint via-main-background to-soft-peach">
-                <div className="mx-auto max-w-container-max px-5 py-10 sm:py-14 lg:px-xl">
-                    <p className="text-sm text-secondary-text">
-                        <Link href="/">Home</Link> <span className="px-2">/</span> Marketplace
-                    </p>
-                    <div className="mt-5 flex flex-wrap items-end justify-between gap-5">
-                        <div>
-                            <p className="font-label text-label-sm font-semibold uppercase tracking-[.16em] text-primary">
-                                Verified community finds
-                            </p>
-                            <h1 className="mt-2 font-headline text-headline-md-mobile text-primary-text sm:text-headline-md">
-                                Browse Listings
-                            </h1>
-                            <p className="mt-2 text-body-md text-body-muted">
-                                Browse local pre-loved listings from trusted sellers across
-                                Bangladesh.
-                            </p>
-                        </div>
-                        <Link
-                            href="/sell"
-                            className="inline-flex h-12 items-center gap-2 rounded-btn bg-primary px-5 font-label text-label-md font-semibold text-white transition hover:bg-primary-hover"
-                        >
-                            List an item <Icon name="arrow" className="size-4" />
-                        </Link>
-                    </div>
-                    <form
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            setPage(1);
-                        }}
-                        className="mt-6 flex max-w-[48rem] flex-col gap-2 rounded-btn border border-border-subtle bg-white p-2 shadow-sm sm:flex-row"
-                    >
-                        <label className="flex min-w-0 flex-1 items-center gap-2 px-3">
-                            <Icon name="search" className="size-4 shrink-0 text-primary" />
-                            <input
-                                value={q}
-                                onChange={(e) => setFilter(setQ, e.target.value)}
-                                placeholder="Search listings, brands, or locations"
-                                aria-label="Search listings"
-                                className="h-11 min-w-0 flex-1 border-0 bg-transparent text-sm outline-none"
-                            />
-                        </label>
-                        <button className="h-11 rounded-btn bg-primary px-6 font-label text-label-md font-semibold text-white hover:bg-primary-hover">
-                            Search listings
-                        </button>
-                    </form>
-                </div>
-            </section>
+        <main className="min-h-screen bg-main-background pb-3xl">
+            <PageIntro
+                title={activeCategory ? activeCategory.name : 'Discover Your Next Great Find'}
+                trail={activeCategory ? [['Browse Listings', '/explore']] : []}
+                description={
+                    activeCategory?.description ||
+                    'Browse reviewed pre-owned listings across Bangladesh.'
+                }
+            >
+                <form
+                    key={value('q')}
+                    role="search"
+                    onSubmit={(event) => update(readForm(event))}
+                    className="mt-lg flex max-w-3xl items-center gap-2 rounded-btn border border-border-subtle bg-white-surface p-1.5 pl-5 focus-within:border-primary"
+                >
+                    <Icon name="search" className="size-4 shrink-0 text-primary" />
+                    <input
+                        name="q"
+                        type="search"
+                        defaultValue={value('q')}
+                        aria-label="Search listings"
+                        placeholder="Search phones, desks, bikes…"
+                        className="h-11 min-w-0 flex-1 bg-transparent text-body-md outline-none placeholder:text-body-muted"
+                    />
+                    <Button type="submit">Search</Button>
+                </form>
+            </PageIntro>
 
-            <div className="mx-auto grid max-w-container-max items-start gap-5 px-5 py-8 lg:grid-cols-12 lg:px-xl">
-                <aside className="h-fit rounded-card border border-border-subtle bg-white p-5 lg:sticky lg:top-24 lg:col-span-3">
-                    <div className="flex items-center justify-between border-b border-border-subtle pb-4">
-                        <h2 className="font-title text-title-md">Filters</h2>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setCategory('');
-                                setCondition('');
-                                setMinPrice('');
-                                setMaxPrice('');
-                                setLocation('');
-                                setPage(1);
-                            }}
-                            className="text-xs font-semibold text-primary hover:underline"
-                        >
-                            Clear all
-                        </button>
-                    </div>
-                    <label className="mt-4 block text-label-md font-semibold">
-                        Category
-                        <select
-                            value={category}
-                            onChange={(e) => setFilter(setCategory, e.target.value)}
-                            className={inputClass}
-                        >
-                            <option value="">All categories</option>
-                            {categories.map((item) => (
-                                <option key={item._id} value={item._id}>
-                                    {item.name}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <fieldset className="mt-5 border-t border-border-subtle pt-4">
-                        <legend className="font-label text-label-md font-semibold">
-                            Condition
-                        </legend>
-                        <div className="mt-3 space-y-2.5">
-                            {conditions.map(([value, label]) => (
-                                <label
-                                    key={value}
-                                    className="flex cursor-pointer items-center gap-2.5 text-sm text-primary-text"
+            <div className="mx-auto grid max-w-container-max items-start gap-lg px-lg py-xl lg:grid-cols-[280px_1fr] lg:px-xl">
+                <div className="lg:sticky lg:top-24">
+                    <Button
+                        variant="secondary"
+                        className="w-full lg:hidden"
+                        aria-expanded={isFilterOpen}
+                        onClick={() => setFilterOpen(!isFilterOpen)}
+                    >
+                        <Icon name="sliders" className="size-4" />
+                        {isFilterOpen ? 'Hide Filters' : 'Show Filters'}
+                        {activeFilters > 0 && ` (${activeFilters})`}
+                    </Button>
+                    <aside
+                        aria-label="Filters"
+                        className={`mt-md rounded-card border border-border-subtle bg-white-surface p-lg lg:mt-0 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto ${isFilterOpen ? '' : 'hidden'}`}
+                    >
+                        <div className="flex items-center justify-between">
+                            <h2 className="font-title text-title-lg">Filters</h2>
+                            {activeFilters > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => router.push('/explore', { scroll: false })}
+                                    className="font-label text-label-lg text-primary hover:underline"
                                 >
+                                    Clear all
+                                </button>
+                            )}
+                        </div>
+                        <h3 className="mt-md font-title text-title-md">Category</h3>
+                        <ul className="mt-2 space-y-0.5">
+                            {[{ _id: '', name: 'All categories', count: -1 }, ...categories].map(
+                                (item) => {
+                                    const isActive = (activeCategory?._id ?? '') === item._id;
+                                    return (
+                                        <li key={item._id}>
+                                            <button
+                                                type="button"
+                                                aria-pressed={isActive}
+                                                onClick={() => update({ category: item._id })}
+                                                className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-body-md transition-colors ${isActive ? 'bg-soft-mint font-semibold text-primary-hover' : 'hover:bg-light-green-surface'}`}
+                                            >
+                                                {item.name}
+                                                {item.count >= 0 && (
+                                                    <span className="text-label-md tabular-nums text-body-muted">
+                                                        {count(item.count)}
+                                                    </span>
+                                                )}
+                                            </button>
+                                        </li>
+                                    );
+                                },
+                            )}
+                        </ul>
+                        <fieldset className="mt-md border-t border-border-subtle pt-md">
+                            <legend className="float-left mb-2 w-full font-title text-title-md">
+                                Condition
+                            </legend>
+                            <div className="clear-both space-y-1">
+                                {conditions.map((condition) => (
+                                    <label
+                                        key={condition.value}
+                                        className="flex cursor-pointer items-center gap-2.5 py-1 text-body-md"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={chosenConditions.includes(condition.value)}
+                                            onChange={(event) =>
+                                                update({
+                                                    condition: (event.target.checked
+                                                        ? [...chosenConditions, condition.value]
+                                                        : chosenConditions.filter(
+                                                              (item) => item !== condition.value,
+                                                          )
+                                                    ).join(','),
+                                                })
+                                            }
+                                            className="size-4 accent-primary"
+                                        />
+                                        {condition.label}
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
+                        <form
+                            key={['minPrice', 'maxPrice', 'location'].map(value).join('|')}
+                            onSubmit={(event) => {
+                                update(readForm(event));
+                                setFilterOpen(false);
+                            }}
+                            className="mt-md border-t border-border-subtle pt-md"
+                        >
+                            <fieldset>
+                                <legend className="font-title text-title-md">Price range (৳)</legend>
+                                <div className="mt-2 grid grid-cols-2 gap-2">
                                     <input
-                                        type="checkbox"
-                                        checked={condition === value}
-                                        onChange={() =>
-                                            setFilter(
-                                                setCondition,
-                                                condition === value ? '' : value,
-                                            )
-                                        }
-                                        className="size-4 rounded accent-primary"
+                                        name="minPrice"
+                                        type="number"
+                                        min={0}
+                                        inputMode="numeric"
+                                        defaultValue={value('minPrice')}
+                                        aria-label="Minimum price"
+                                        placeholder="Min"
+                                        className="field"
                                     />
-                                    {label}
-                                </label>
-                            ))}
-                        </div>
-                    </fieldset>
-                    <div className="mt-5 border-t border-border-subtle pt-4">
-                        <h3 className="font-label text-label-md font-semibold">Price range</h3>
-                        <div className="mt-2 grid grid-cols-2 gap-2">
-                            <label className="text-xs text-secondary-text">
-                                Minimum
+                                    <input
+                                        name="maxPrice"
+                                        type="number"
+                                        min={0}
+                                        inputMode="numeric"
+                                        defaultValue={value('maxPrice')}
+                                        aria-label="Maximum price"
+                                        placeholder="Max"
+                                        className="field"
+                                    />
+                                </div>
+                            </fieldset>
+                            <label className="mt-md block font-title text-title-md">
+                                Location
                                 <input
-                                    type="number"
-                                    min="0"
-                                    value={minPrice}
-                                    onChange={(e) => setFilter(setMinPrice, e.target.value)}
-                                    placeholder="৳ 0"
-                                    className={inputClass}
+                                    name="location"
+                                    defaultValue={value('location')}
+                                    placeholder="City or area"
+                                    className="field mt-2 font-body font-normal"
                                 />
                             </label>
-                            <label className="text-xs text-secondary-text">
-                                Maximum
-                                <input
-                                    type="number"
-                                    min="0"
-                                    value={maxPrice}
-                                    onChange={(e) => setFilter(setMaxPrice, e.target.value)}
-                                    placeholder="No limit"
-                                    className={inputClass}
-                                />
-                            </label>
-                        </div>
-                    </div>
-                    <label className="mt-5 block border-t border-border-subtle pt-4 text-label-md font-semibold">
-                        Location
-                        <input
-                            value={location}
-                            onChange={(e) => setFilter(setLocation, e.target.value)}
-                            placeholder="City or area"
-                            className={inputClass}
-                        />
-                    </label>
-                    <button
-                        type="button"
-                        onClick={() => setPage(1)}
-                        className="mt-5 h-11 w-full rounded-btn bg-primary font-label text-label-md font-semibold text-white hover:bg-primary-hover"
-                    >
-                        Apply filters
-                    </button>
-                </aside>
+                            <Button type="submit" className="mt-md w-full">
+                                Apply Filters
+                            </Button>
+                        </form>
+                    </aside>
+                </div>
 
-                <section className="min-w-0 lg:col-span-9">
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-border-subtle bg-white px-4 py-3 sm:px-5">
-                        <p aria-live="polite" className="text-sm text-body-muted">
-                            {busy ? (
-                                'Finding listings…'
+                <section aria-label="Results" className="min-w-0">
+                    <div className="mb-lg flex flex-wrap items-center justify-between gap-3">
+                        <p aria-live="polite" className="text-body-md text-body-muted">
+                            {info ? (
+                                info.total ? (
+                                    <>
+                                        Showing{' '}
+                                        <strong className="text-primary-text">
+                                            {(info.page - 1) * PAGE_SIZE + 1}–
+                                            {Math.min(info.page * PAGE_SIZE, info.total)}
+                                        </strong>{' '}
+                                        of{' '}
+                                        <strong className="text-primary-text">
+                                            {count(info.total)}
+                                        </strong>{' '}
+                                        {info.total === 1 ? 'listing' : 'listings'}
+                                    </>
+                                ) : (
+                                    'No listings found'
+                                )
                             ) : (
-                                <>
-                                    Showing{' '}
-                                    <strong className="text-primary-text">
-                                        {items.length ? (page - 1) * 12 + 1 : 0}–
-                                        {Math.min(page * 12, total)}
-                                    </strong>{' '}
-                                    of{' '}
-                                    <strong className="text-primary-text">
-                                        {total.toLocaleString('en-BD')}
-                                    </strong>{' '}
-                                    listings
-                                </>
+                                'Finding listings…'
                             )}
                         </p>
                         <div className="flex items-center gap-2">
-                            <label className="sr-only" htmlFor="sort-listings">
-                                Sort listings
-                            </label>
                             <select
-                                id="sort-listings"
+                                aria-label="Sort listings"
                                 value={sort}
-                                onChange={(e) => setFilter(setSort, e.target.value)}
-                                className="h-10 rounded-btn border border-border-subtle bg-main-background px-3 text-xs font-medium"
+                                onChange={(event) => update({ sort: event.target.value })}
+                                className="h-11 rounded-btn border border-border-subtle bg-white-surface px-4 font-label text-label-lg"
                             >
-                                <option value="newest">Newest listed</option>
-                                <option value="popular">Featured first</option>
-                                <option value="price-low">Price: low to high</option>
-                                <option value="price-high">Price: high to low</option>
+                                {sorts.map(([id, label]) => (
+                                    <option key={id} value={id}>
+                                        {label}
+                                    </option>
+                                ))}
                             </select>
-                            <button
-                                type="button"
-                                aria-label="Grid view"
-                                aria-pressed={!listView}
-                                onClick={() => setListView(false)}
-                                className={`grid size-10 place-items-center rounded-btn border ${!listView ? 'border-primary bg-primary text-white' : 'border-border-subtle bg-white'}`}
-                            >
-                                <Icon name="grid" className="size-4" />
-                            </button>
-                            <button
-                                type="button"
-                                aria-label="List view"
-                                aria-pressed={listView}
-                                onClick={() => setListView(true)}
-                                className={`grid size-10 place-items-center rounded-btn border ${listView ? 'border-primary bg-primary text-white' : 'border-border-subtle bg-white'}`}
-                            >
-                                <Icon name="list" className="size-4" />
-                            </button>
-                        </div>
-                    </div>
-                    {error && (
-                        <div
-                            role="alert"
-                            className="mb-4 rounded-xl border border-soft-coral bg-soft-peach p-4 text-sm text-primary-text"
-                        >
-                            {error}
-                        </div>
-                    )}
-                    {busy ? (
-                        <div
-                            className={`grid gap-4 ${listView ? 'grid-cols-1' : 'sm:grid-cols-2 xl:grid-cols-4'}`}
-                            aria-label="Loading listings"
-                        >
-                            {Array.from({ length: 8 }, (_, index) => (
-                                <div
-                                    key={index}
-                                    className="animate-pulse rounded-card border border-border-subtle bg-white p-2"
-                                >
-                                    <div className="aspect-4/3 rounded-media bg-light-green-surface" />
-                                    <div className="mt-3 h-4 w-3/4 rounded bg-light-green-surface" />
-                                    <div className="mt-2 h-5 w-1/2 rounded bg-soft-mint" />
-                                </div>
-                            ))}
-                        </div>
-                    ) : !items.length ? (
-                        <div className="rounded-card border border-border-subtle bg-white px-6 py-16 text-center">
-                            <div className="mx-auto grid size-14 place-items-center rounded-full bg-soft-mint text-primary">
-                                <Icon name="search" className="size-6" />
-                            </div>
-                            <h2 className="mt-4 font-title text-title-lg">
-                                No matching listings yet
-                            </h2>
-                            <p className="mt-2 text-sm text-secondary-text">
-                                Try a different search or clear a filter to see more finds.
-                            </p>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setQ('');
-                                    setCategory('');
-                                    setCondition('');
-                                    setMinPrice('');
-                                    setMaxPrice('');
-                                    setLocation('');
-                                }}
-                                className="mt-5 rounded-btn border border-border-subtle px-5 py-2.5 text-sm font-semibold hover:border-primary"
-                            >
-                                Clear filters
-                            </button>
-                        </div>
-                    ) : (
-                        <div
-                            className={`grid items-stretch gap-4 ${listView ? 'grid-cols-1' : 'sm:grid-cols-2 xl:grid-cols-4'}`}
-                        >
-                            {items.map((item, index) => {
-                                const image =
-                                    item.images?.[0] ||
-                                    item.image ||
-                                    `/images/home/image_${(index % 16) + 1}.webp`;
-                                return (
-                                    <Link
-                                        href={`/listings/${item._id}`}
-                                        key={item._id}
-                                        className={`group rounded-card border border-border-subtle bg-white p-2 shadow-[0_8px_24px_rgba(41,60,53,0.04)] transition hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_16px_36px_rgba(22,133,107,0.08)] ${listView ? 'flex gap-4' : 'flex flex-col'}`}
-                                    >
-                                        <div
-                                            className={`relative shrink-0 overflow-hidden rounded-media bg-light-green-surface ${listView ? 'aspect-square w-32 sm:w-44' : 'aspect-4/3 w-full'}`}
-                                        >
-                                            <Image
-                                                src={image}
-                                                alt={item.title}
-                                                fill
-                                                unoptimized={image.startsWith('data:')}
-                                                sizes={
-                                                    listView
-                                                        ? '180px'
-                                                        : '(max-width: 768px) 50vw, 25vw'
-                                                }
-                                                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                                            />
-                                            <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-primary-text">
-                                                {item.condition || 'Pre-owned'}
-                                            </span>
-                                        </div>
-                                        <div className="flex min-w-0 flex-1 flex-col justify-between p-1.5">
-                                            <div>
-                                                <p className="line-clamp-2 font-title text-title-md text-primary-text">
-                                                    {item.title}
-                                                </p>
-                                                <p className="mt-2 text-xs text-secondary-text">
-                                                    {item.location || 'Bangladesh'} · Verified
-                                                    seller
-                                                </p>
-                                            </div>
-                                            <p className="mt-3 border-t border-border-subtle pt-3 font-title text-title-lg tabular-nums text-primary">
-                                                {money(item.price)}
-                                            </p>
-                                        </div>
-                                    </Link>
-                                );
-                            })}
-                        </div>
-                    )}
-                    {pages > 1 && (
-                        <nav
-                            aria-label="Pagination"
-                            className="mt-8 flex flex-wrap items-center justify-center gap-2"
-                        >
-                            <button
-                                disabled={page <= 1}
-                                onClick={() => setPage((value) => value - 1)}
-                                className="h-10 rounded-btn border border-border-subtle bg-white px-4 text-sm disabled:opacity-40"
-                            >
-                                Previous
-                            </button>
-                            {Array.from({ length: Math.min(pages, 5) }, (_, index) => {
-                                const number = index + 1;
+                            {(['grid', 'list'] as const).map((view) => {
+                                const isActive = isList === (view === 'list');
                                 return (
                                     <button
-                                        key={number}
-                                        aria-current={number === page ? 'page' : undefined}
-                                        onClick={() => setPage(number)}
-                                        className={`size-10 rounded-btn border text-sm ${number === page ? 'border-primary bg-primary font-semibold text-white' : 'border-border-subtle bg-white hover:border-primary'}`}
+                                        key={view}
+                                        type="button"
+                                        aria-label={view === 'grid' ? 'Grid view' : 'List view'}
+                                        aria-pressed={isActive}
+                                        onClick={() => setList(view === 'list')}
+                                        className={`hidden size-11 place-items-center rounded-full border transition-colors sm:grid ${isActive ? 'border-primary bg-primary text-white' : 'border-border-subtle bg-white-surface hover:border-primary'}`}
                                     >
-                                        {number}
+                                        <Icon name={view} className="size-4" />
                                     </button>
                                 );
                             })}
-                            <button
-                                disabled={page >= pages}
-                                onClick={() => setPage((value) => value + 1)}
-                                className="h-10 rounded-btn border border-border-subtle bg-white px-4 text-sm disabled:opacity-40"
-                            >
-                                Next
-                            </button>
-                        </nav>
+                        </div>
+                    </div>
+                    {error ? (
+                        <ErrorState message={error} onRetry={reload} />
+                    ) : !listings ? (
+                        <ListingGridSkeleton count={6} className={grid} />
+                    ) : listings.length ? (
+                        <div
+                            aria-busy={loading}
+                            className={`grid gap-lg transition-opacity ${grid} ${loading ? 'opacity-55' : ''}`}
+                        >
+                            {listings.map((listing) => (
+                                <ListingCard key={listing._id} listing={listing} isWide={isList} />
+                            ))}
+                        </div>
+                    ) : (
+                        <EmptyState
+                            title="No matching listings"
+                            action={
+                                <Button variant="secondary" onClick={() => router.push('/explore')}>
+                                    Clear Search and Filters
+                                </Button>
+                            }
+                        >
+                            Try a different word, a wider price range, or another area.
+                        </EmptyState>
                     )}
+                    <Pagination
+                        info={info}
+                        onChange={(next) => update({ page: next > 1 ? String(next) : '' })}
+                    />
                 </section>
             </div>
         </main>

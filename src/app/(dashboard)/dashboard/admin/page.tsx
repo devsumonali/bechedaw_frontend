@@ -1,5 +1,8 @@
-import { DashboardHome } from '../../../../(dashboard)/dashboard/admin/Overview';
+import type { Metadata } from 'next';
+import { AdminOverview } from '@/(dashboard)/dashboard/admin/Overview';
 
-export default function AdminOverviewPage() {
-    return <DashboardHome />;
+export const metadata: Metadata = { title: 'Admin Overview' };
+
+export default function Page() {
+    return <AdminOverview />;
 }

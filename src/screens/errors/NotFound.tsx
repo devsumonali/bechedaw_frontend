@@ -1,22 +1,22 @@
-import Link from 'next/link';
+import { ButtonLink } from '@/components/ui/button';
 
 export function NotFound() {
     return (
-        <main className="grid min-h-[60vh] place-items-center px-5 py-12">
-            <section className="max-w-144 text-center">
-                <p className="font-label text-label-sm font-semibold uppercase tracking-[.18em] text-primary">
-                    404 · Page not found
+        <main className="grid min-h-[60vh] place-items-center px-lg py-2xl">
+            <section className="max-w-lg text-center">
+                <p className="font-display text-[88px] font-extrabold leading-none text-primary">404</p>
+                <h1 className="mt-4 font-headline text-headline-md-mobile lg:text-headline-md">
+                    This page isn’t here
+                </h1>
+                <p className="mt-3 text-body-lg text-body-muted">
+                    The link may be old, or the page may have been removed.
                 </p>
-                <h1 className="mt-3 font-headline text-headline-md">This page isn’t here</h1>
-                <p className="mt-3 font-body text-body-md text-body-muted">
-                    The link may have changed, or the page may no longer be available.
-                </p>
-                <Link
-                    href="/"
-                    className="mt-6 inline-flex rounded-btn bg-primary px-6 py-3 font-label text-label-md font-semibold text-white hover:bg-primary-hover"
-                >
-                    Back to home
-                </Link>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <ButtonLink href="/">Back to Home</ButtonLink>
+                    <ButtonLink href="/explore" variant="secondary">
+                        Browse Listings
+                    </ButtonLink>
+                </div>
             </section>
         </main>
     );

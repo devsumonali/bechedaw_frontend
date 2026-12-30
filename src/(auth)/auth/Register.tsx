@@ -5,10 +5,12 @@ import { useState } from 'react';
 import { AuthPanel } from '@/(auth)/auth/AuthPanel';
 import { Icon } from '@/components/shared/icon';
 import { PasswordField } from '@/components/shared/PasswordField';
-import { assignAccountRole, registerWithEmail } from '@/services/authService';
+import { errorMessage } from '@/lib/format';
+import { compressImage } from '@/lib/images';
+import { passwordProblem, registerWithEmail } from '@/services/authService';
 
-export function RegisterForm() {
-    const [role, setRole] = useState<'buyer' | 'seller'>('buyer');
+export function RegisterForm({ defaultRole }: { defaultRole: 'buyer' | 'seller' }) {
+    const [role, setRole] = useState(defaultRole);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -17,8 +19,9 @@ export function RegisterForm() {
         setError('');
         const form = new FormData(event.currentTarget);
         const password = String(form.get('password'));
-        if (password.length < 8 || !/[a-z]/.test(password) || !/[A-Z]/.test(password)) {
-            setError('Use at least 8 characters, including uppercase and lowercase letters.');
+        const problem = passwordProblem(password);
+        if (problem) {
+            setError(problem);
             setBusy(false);
             return;
         }
@@ -29,34 +32,21 @@ export function RegisterForm() {
         }
         try {
             const file = form.get('image');
-            let image: string | undefined;
-            if (file instanceof File && file.size) {
-                if (!file.type.startsWith('image/') || file.size > 1_500_000)
-                    throw new Error('Choose an image smaller than 1.5 MB.');
-                image = await new Promise<string>((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = () => resolve(String(reader.result));
-                    reader.onerror = () => reject(new Error('Unable to read this image.'));
-                    reader.readAsDataURL(file);
-                });
-            }
+            const image =
+                file instanceof File && file.size
+                    ? await compressImage(file, 400, 200_000)
+                    : undefined;
             await registerWithEmail({
                 name: String(form.get('name')),
                 email: String(form.get('email')),
                 password,
+                phone: String(form.get('phone')),
+                accountType: role,
                 ...(image ? { image } : {}),
             });
-            const setupData = await assignAccountRole(role, String(form.get('phone')));
-            window.location.assign(
-                setupData.role === 'admin'
-                    ? '/dashboard/admin'
-                    : setupData.role === 'seller'
-                      ? '/dashboard/seller'
-                      : '/dashboard/buyer',
-            );
+            window.location.assign('/dashboard');
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : 'Unable to connect to the API.');
-        } finally {
+            setError(errorMessage(cause, 'Your account could not be created.'));
             setBusy(false);
         }
     }
@@ -75,6 +65,7 @@ export function RegisterForm() {
                         <div className="grid grid-cols-2 gap-3">
                             <button
                                 type="button"
+                                aria-pressed={role === 'buyer'}
                                 onClick={() => setRole('buyer')}
                                 className={`rounded-2xl border p-3 text-left transition ${role === 'buyer' ? 'border-primary bg-[#f4faf6] ring-1 ring-primary' : 'border-border-subtle hover:border-primary/50'}`}
                             >
@@ -87,6 +78,7 @@ export function RegisterForm() {
                             </button>
                             <button
                                 type="button"
+                                aria-pressed={role === 'seller'}
                                 onClick={() => setRole('seller')}
                                 className={`rounded-2xl border p-3 text-left transition ${role === 'seller' ? 'border-primary bg-[#f4faf6] ring-1 ring-primary' : 'border-border-subtle hover:border-primary/50'}`}
                             >
@@ -137,7 +129,7 @@ export function RegisterForm() {
                                 <input
                                     name="image"
                                     type="file"
-                                    accept="image/*"
+                                    accept="image/png,image/jpeg,image/webp"
                                     className="mt-1 h-10 w-full rounded-input border border-border-subtle bg-main-background px-2 py-1.5 font-body text-[11px]"
                                 />
                             </label>
@@ -145,9 +137,9 @@ export function RegisterForm() {
                                 Password
                                 <PasswordField
                                     name="password"
-                                    minLength={8}
+                                    minLength={6}
                                     autoComplete="new-password"
-                                    placeholder="At least 8 characters"
+                                    placeholder="6+ characters, Aa"
                                     className="h-10 w-full rounded-input border border-border-subtle bg-main-background px-3 pr-11 font-body text-label-md outline-none focus:border-primary"
                                 />
                             </label>
@@ -155,7 +147,7 @@ export function RegisterForm() {
                                 Confirm Password
                                 <PasswordField
                                     name="confirmPassword"
-                                    minLength={8}
+                                    minLength={6}
                                     autoComplete="new-password"
                                     placeholder="Re-enter password"
                                     className="h-10 w-full rounded-input border border-border-subtle bg-main-background px-3 pr-11 font-body text-label-md outline-none focus:border-primary"

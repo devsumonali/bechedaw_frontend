@@ -1,49 +1,54 @@
-import { apiRequest } from '@/services/api';
+import type { SessionUser } from '@/lib/types';
+import { apiRequest, apiSend, clearToken } from '@/services/api';
 
-type AuthResponse = {
-    user?: { id: string; name: string; email: string; role?: string; sellerStatus?: string };
-    session?: unknown;
-    url?: string;
-    message?: string;
-};
+export async function getCurrentUser() {
+    const session = await apiRequest<{ user?: SessionUser } | null>('/api/auth/get-session');
+    return session?.user ?? null;
+}
 
-export function signInWithEmail(email: string, password: string, rememberMe: boolean) {
-    return apiRequest<AuthResponse>('/api/auth/sign-in/email', {
-        method: 'POST',
-        body: JSON.stringify({ email, password, rememberMe }),
+export async function signInWithEmail(email: string, password: string, rememberMe: boolean) {
+    clearToken();
+    await apiSend('POST', '/api/auth/sign-in/email', { email, password, rememberMe });
+}
+
+/** Returns the Google address to open. */
+export async function signInWithGoogle(callbackURL: string) {
+    const result = await apiSend<{ url?: string }>('POST', '/api/auth/sign-in/social', {
+        provider: 'google',
+        callbackURL,
+        errorCallbackURL: `${window.location.origin}/login`,
     });
+    if (!result?.url) throw new Error('Google sign-in is not available right now.');
+    return result.url;
 }
 
-export function signInWithGoogle(callbackURL: string) {
-    return apiRequest<AuthResponse>('/api/auth/sign-in/social', {
-        method: 'POST',
-        body: JSON.stringify({ provider: 'google', callbackURL }),
-    });
-}
-
-export function getCurrentSession() {
-    return apiRequest<AuthResponse>('/api/auth/get-session');
-}
-
-export function registerWithEmail(input: {
+export async function registerWithEmail(input: {
     name: string;
     email: string;
     password: string;
+    phone: string;
+    accountType: 'buyer' | 'seller';
     image?: string;
 }) {
-    return apiRequest<AuthResponse>('/api/auth/sign-up/email', {
-        method: 'POST',
-        body: JSON.stringify(input),
+    clearToken();
+    await apiSend('POST', '/api/auth/sign-up/email', input);
+}
+
+export const requestPasswordReset = (email: string) =>
+    apiSend('POST', '/api/auth/request-password-reset', {
+        email,
+        redirectTo: `${window.location.origin}/reset-password`,
     });
+
+export const resetPassword = (newPassword: string, token: string) =>
+    apiSend('POST', '/api/auth/reset-password', { newPassword, token });
+
+export async function signOut() {
+    await apiSend('POST', '/api/auth/sign-out', {});
+    clearToken();
 }
 
-export function assignAccountRole(role: 'buyer' | 'seller', phone: string) {
-    return apiRequest<{ role: 'buyer' | 'seller' | 'admin'; sellerStatus: string }>(
-        '/api/auth/register-role',
-        { method: 'POST', body: JSON.stringify({ role, phone }) },
-    );
-}
-
-export function signOut() {
-    return apiRequest<{ success?: boolean }>('/api/auth/sign-out', { method: 'POST' });
-}
+export const passwordProblem = (password: string) =>
+    password.length < 6 || !/[a-z]/.test(password) || !/[A-Z]/.test(password)
+        ? 'Use at least 6 characters, with one uppercase and one lowercase letter.'
+        : '';

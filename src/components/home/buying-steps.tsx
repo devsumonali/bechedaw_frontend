@@ -1,4 +1,5 @@
 import { Icon } from '@/components/shared/icon';
+import { Reveal } from '@/components/shared/reveal';
 
 const steps = [
     [
@@ -16,7 +17,7 @@ const steps = [
     [
         '03',
         'Complete a Secure Transaction',
-        'Pay safely in BDT with SSLCommerz or Stripe buyer protection.',
+        'Pay safely in BDT through SSLCommerz. We hold the payment until delivery.',
         'lock',
     ],
     [
@@ -40,10 +41,10 @@ export function BuyingSteps() {
                     </p>
                 </div>
                 <div className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-4">
-                    {steps.map(([number, title, body, icon]) => (
+                    {steps.map(([number, title, body, icon], index) => (
+                        <Reveal key={number} delay={index * 0.06}>
                         <article
-                            key={number}
-                            className="relative flex flex-col items-start gap-md rounded-card border border-border-subtle bg-main-background p-lg shadow-[0_8px_30px_rgba(41,60,53,0.04)]"
+                            className="h-full relative flex flex-col items-start gap-md rounded-card border border-border-subtle bg-main-background p-lg shadow-[0_8px_30px_rgba(41,60,53,0.04)]"
                         >
                             <div className="flex w-full items-center justify-between">
                                 <span className="font-display text-3xl font-extrabold text-primary/25">
@@ -56,6 +57,7 @@ export function BuyingSteps() {
                             <h3 className="font-title text-title-md text-primary-text">{title}</h3>
                             <p className="font-body text-body-md text-body-muted">{body}</p>
                         </article>
+                        </Reveal>
                     ))}
                 </div>
             </div>

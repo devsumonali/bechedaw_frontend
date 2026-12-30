@@ -3,7 +3,10 @@ import './globals.css';
 import { MainLayout } from '@/layouts/MainLayout';
 
 export const metadata: Metadata = {
-    title: 'Bechedaw.com — Community Buy & Sell Marketplace in Bangladesh',
+    title: {
+        default: 'Bechedaw.com — Community Buy & Sell Marketplace in Bangladesh',
+        template: '%s | Bechedaw.com',
+    },
     description:
         'Discover pre-loved treasures, shop smarter, and give your unused items a new home with Bangladesh’s trusted community marketplace.',
 };

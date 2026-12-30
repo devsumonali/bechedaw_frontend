@@ -6,32 +6,52 @@ import {
     FiArrowRight,
     FiArrowUpRight,
     FiAward,
+    FiBarChart2,
     FiBell,
     FiCamera,
     FiCheck,
     FiCheckCircle,
+    FiChevronDown,
+    FiChevronRight,
     FiClock,
+    FiCreditCard,
+    FiDownload,
+    FiEdit2,
     FiEye,
     FiEyeOff,
+    FiFileText,
     FiGrid,
     FiHeart,
     FiList,
     FiLock,
     FiLogOut,
+    FiMail,
     FiMapPin,
     FiMenu,
+    FiMessageCircle,
+    FiPackage,
+    FiPhone,
     FiPlus,
+    FiRefreshCw,
     FiSearch,
+    FiSend,
+    FiSettings,
     FiShield,
     FiShoppingBag,
+    FiSliders,
     FiStar,
+    FiTag,
+    FiTrash2,
+    FiTruck,
+    FiUpload,
+    FiUser,
     FiUserCheck,
     FiUsers,
     FiX,
     FiZap,
 } from 'react-icons/fi';
 
-const icons: Record<string, IconType> = {
+const icons = {
     search: FiSearch,
     menu: FiMenu,
     close: FiX,
@@ -61,11 +81,33 @@ const icons: Record<string, IconType> = {
     alert: FiAlertCircle,
     plus: FiPlus,
     'star-filled': FaStar,
-};
+    chart: FiBarChart2,
+    down: FiChevronDown,
+    right: FiChevronRight,
+    card: FiCreditCard,
+    download: FiDownload,
+    edit: FiEdit2,
+    file: FiFileText,
+    mail: FiMail,
+    chat: FiMessageCircle,
+    package: FiPackage,
+    phone: FiPhone,
+    refresh: FiRefreshCw,
+    send: FiSend,
+    settings: FiSettings,
+    sliders: FiSliders,
+    tag: FiTag,
+    trash: FiTrash2,
+    truck: FiTruck,
+    upload: FiUpload,
+    person: FiUser,
+} satisfies Record<string, IconType>;
 
-type Props = IconBaseProps & { name: keyof typeof icons };
+export type IconName = keyof typeof icons;
+
+type Props = IconBaseProps & { name: IconName };
 
 export function Icon({ name, className = '', ...props }: Props) {
-    const IconComponent = icons[name];
+    const IconComponent: IconType = icons[name];
     return <IconComponent aria-hidden="true" className={className} {...props} />;
 }

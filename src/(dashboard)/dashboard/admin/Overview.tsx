@@ -1,102 +1,202 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { Icon } from '@/components/shared/icon';
-import { apiRequest } from '@/services/api';
+import { Icon, type IconName } from '@/components/shared/icon';
+import { ErrorState } from '@/components/ui/feedback';
+import { Avatar } from '@/components/ui/media';
+import { Panel, StatTile } from '@/components/ui/panel';
+import { DataTable } from '@/components/ui/table';
+import { useApi } from '@/hooks/use-api';
+import { count, money, shortDate } from '@/lib/format';
+import type { MonthRow, Role } from '@/lib/types';
+import { BarList, MonthlyChart } from '../shared/Charts';
+import { DashboardPage } from '../shared/Shell';
 
-type Month = { _id: { year: number; month: number }; total: number; revenue: number };
-type DashboardData = {
-    counts: Record<string, number>;
-    pendingSellers: number;
-    pendingListings: number;
-    recentUsers: Array<Record<string, unknown>>;
-    monthlyOrders?: Month[];
+type Analytics = {
+    users: { total: number; buyers: number };
+    sellers: { total: number; approved: number; pending: number };
+    listings: { total: number; active: number; pending: number; sold: number; rejected: number };
+    orders: { total: number; byStatus: Record<string, number> };
+    revenue: { total: number; refunded: number; platformFees: number };
+    applications: {
+        pending: number;
+        monthly: Array<{ month: string; approved: number; rejected: number }>;
+    };
+    monthly: MonthRow[];
+    categories: Array<{ name: string; count: number }>;
+    topSellers: Array<{
+        _id: string;
+        name: string;
+        orders: number;
+        revenue: number;
+        listings: number;
+    }>;
+    recentUsers: Array<{ _id: string; name: string; email: string; role: Role; createdAt: string }>;
+    refundRequests: number;
 };
-const cards = [
-    { key: 'users', label: 'Total users', icon: 'people', href: 'users', tone: 'bg-soft-mint text-primary' },
-    { key: 'sellers', label: 'Verified sellers', icon: 'badge', href: 'sellers', tone: 'bg-soft-peach text-warm-coral' },
-    { key: 'listings', label: 'Total listings', icon: 'camera', href: 'listings', tone: 'bg-soft-mint text-primary' },
-    { key: 'orders', label: 'Orders', icon: 'bag', href: 'orders', tone: 'bg-soft-peach text-warm-coral' },
-    { key: 'categories', label: 'Categories', icon: 'pin', href: 'categories', tone: 'bg-soft-mint text-primary' },
-    { key: 'reviews', label: 'Reviews', icon: 'star', href: 'reviews', tone: 'bg-soft-peach text-warm-coral' },
-] as const;
-const cash = (value: number) => `৳ ${Number(value || 0).toLocaleString('en-BD')}`;
 
-export function DashboardHome() {
-    const [data, setData] = useState<DashboardData | null>(null);
-    const [error, setError] = useState('');
-    useEffect(() => {
-        apiRequest<{ data: DashboardData }>('/api/admin/dashboard')
-            .then((result) => setData(result.data))
-            .catch((e: Error) => setError(e.message));
-    }, []);
+const orderStatuses = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'refunded'];
 
-    const months = (data?.monthlyOrders || []).slice(-6);
-    const maxRevenue = Math.max(1, ...months.map((month) => month.revenue));
+export function AdminOverview() {
+    const { data, error, loading, reload } = useApi<{ data: Analytics }>('/api/admin/dashboard');
+    const stats = data?.data;
+    const queue: Array<[IconName, number, string, string, string]> = stats
+        ? [
+              ['badge', stats.applications.pending, 'seller application', 'to review', 'sellers'],
+              ['package', stats.listings.pending, 'listing', 'to approve', 'listings'],
+              ['refresh', stats.refundRequests, 'refund request', 'to answer', 'orders?refund=requested'],
+          ]
+        : [];
     return (
-        <div className="min-w-0">
-            <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <p className="text-xs text-secondary-text">Platform operations</p>
-                    <h1 className="mt-1 font-headline text-headline-md">Marketplace overview</h1>
-                    <p className="mt-1 text-sm text-secondary-text">A live snapshot of your community marketplace.</p>
+        <DashboardPage title="Overview" trail={[['Admin', '/dashboard/admin']]}>
+            {error ? (
+                <ErrorState message={error} onRetry={reload} />
+            ) : (
+                <div className="grid gap-lg">
+                    <div className="grid gap-md md:grid-cols-3">
+                        {queue
+                            .filter(([, amount]) => amount > 0)
+                            .map(([icon, amount, noun, task, slug]) => (
+                                <Link
+                                    key={slug}
+                                    href={`/dashboard/admin/${slug}`}
+                                    className="flex items-center gap-3 rounded-card bg-soft-peach px-lg py-md text-body-md hover:underline"
+                                >
+                                    <Icon name={icon} className="size-5 shrink-0 text-[#b8543a]" />
+                                    <span>
+                                        <strong>{count(amount)}</strong> {noun}
+                                        {amount === 1 ? '' : 's'} {task}
+                                    </span>
+                                </Link>
+                            ))}
+                    </div>
+                    <div className="grid gap-md sm:grid-cols-2 xl:grid-cols-3">
+                        <StatTile label="Total users" value={stats && count(stats.users.total)} note={`${count(stats?.users.buyers)} buyers`} icon="people" />
+                        <StatTile label="Sellers" value={stats && count(stats.sellers.total)} note={`${count(stats?.sellers.approved)} approved · ${count(stats?.sellers.pending)} pending`} icon="badge" isCoral />
+                        <StatTile label="Listings" value={stats && count(stats.listings.total)} note={`${count(stats?.listings.active)} active · ${count(stats?.listings.pending)} pending · ${count(stats?.listings.sold)} sold`} icon="package" />
+                        <StatTile label="Total orders" value={stats && count(stats.orders.total)} note={`${count(stats?.orders.byStatus.delivered)} delivered`} icon="bag" isCoral />
+                        <StatTile label="Total sales value" value={stats && money(stats.revenue.total)} note={`${money(stats?.revenue.refunded)} refunded`} icon="card" />
+                        <StatTile label="Platform revenue" value={stats && money(stats.revenue.platformFees)} note="3% of paid orders" icon="chart" isCoral />
+                    </div>
+                    {stats && (
+                        <>
+                            <div className="grid gap-lg xl:grid-cols-2">
+                                <Panel title="New Listings and Orders" description="Last 6 months">
+                                    <MonthlyChart
+                                        rows={stats.monthly}
+                                        series={[
+                                            { key: 'listings', label: 'Listings' },
+                                            { key: 'orders', label: 'Orders', isCoral: true },
+                                        ]}
+                                        emptyText="Listings and orders appear here once the marketplace is in use."
+                                    />
+                                </Panel>
+                                <Panel title="Monthly Sales Value" description="Paid orders, last 6 months">
+                                    <MonthlyChart
+                                        rows={stats.monthly}
+                                        series={[{ key: 'revenue', label: 'Sales value' }]}
+                                        format={money}
+                                        emptyText="Sales appear here after the first paid order."
+                                    />
+                                </Panel>
+                                <Panel title="Seller Application Decisions" description="Last 6 months">
+                                    <MonthlyChart
+                                        rows={stats.applications.monthly}
+                                        series={[
+                                            { key: 'approved', label: 'Approved' },
+                                            { key: 'rejected', label: 'Rejected', isCoral: true },
+                                        ]}
+                                        emptyText="Decisions appear here after the first review."
+                                    />
+                                </Panel>
+                                <Panel title="Orders by Status">
+                                    <BarList
+                                        emptyText="There are no orders yet."
+                                        items={orderStatuses.map((status) => ({
+                                            label: status[0].toUpperCase() + status.slice(1),
+                                            value: stats.orders.byStatus[status] ?? 0,
+                                        }))}
+                                    />
+                                </Panel>
+                                <Panel title="Listings by Category">
+                                    <BarList
+                                        emptyText="There are no listings yet."
+                                        items={stats.categories.map((item) => ({
+                                            label: item.name,
+                                            value: item.count,
+                                        }))}
+                                    />
+                                </Panel>
+                                <Panel
+                                    title="Newest Members"
+                                    action={
+                                        <Link
+                                            href="/dashboard/admin/users"
+                                            className="font-label text-label-lg text-primary hover:underline"
+                                        >
+                                            View all
+                                        </Link>
+                                    }
+                                >
+                                    <ul className="divide-y divide-border-subtle">
+                                        {stats.recentUsers.map((member) => (
+                                            <li key={member._id}>
+                                                <Link
+                                                    href={`/dashboard/admin/users/${member._id}`}
+                                                    className="flex items-center gap-3 py-2.5 hover:text-primary"
+                                                >
+                                                    <Avatar name={member.name} />
+                                                    <span className="min-w-0 flex-1">
+                                                        <span className="block truncate text-body-md font-semibold">
+                                                            {member.name}
+                                                        </span>
+                                                        <span className="block truncate text-label-md font-normal text-body-muted">
+                                                            {member.email}
+                                                        </span>
+                                                    </span>
+                                                    <span className="text-label-md font-normal text-body-muted">
+                                                        {shortDate(member.createdAt)}
+                                                    </span>
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </Panel>
+                            </div>
+                            <section>
+                                <h2 className="mb-md font-title text-title-lg">Top Sellers</h2>
+                                <DataTable
+                                    caption="Top sellers"
+                                    rows={stats.topSellers}
+                                    loading={loading}
+                                    empty={{
+                                        icon: 'badge',
+                                        title: 'No sales yet',
+                                        message: 'Sellers with paid orders appear here.',
+                                    }}
+                                    columns={[
+                                        {
+                                            header: 'Seller',
+                                            primary: true,
+                                            cell: (seller) => (
+                                                <Link
+                                                    href={`/dashboard/admin/users/${seller._id}`}
+                                                    className="font-semibold hover:text-primary hover:underline"
+                                                >
+                                                    {seller.name}
+                                                </Link>
+                                            ),
+                                        },
+                                        { header: 'Listings', numeric: true, cell: (seller) => count(seller.listings) },
+                                        { header: 'Orders', numeric: true, cell: (seller) => count(seller.orders) },
+                                        { header: 'Sales value', numeric: true, cell: (seller) => money(seller.revenue) },
+                                    ]}
+                                />
+                            </section>
+                        </>
+                    )}
                 </div>
-                <Link href="/" className="rounded-full border border-border-subtle bg-white px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-main-background">View marketplace</Link>
-            </header>
-            {error && <p role="alert" className="mb-4 rounded-xl bg-soft-coral p-4 text-sm">{error}</p>}
-
-            <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-                {cards.map((card) => (
-                    <Link href={`/dashboard/admin/${card.href}`} key={card.key} className="group min-w-0 rounded-2xl border border-border-subtle bg-white p-4 transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md sm:p-5">
-                        <div className="flex items-center justify-between gap-2">
-                            <p className="text-xs text-secondary-text">{card.label}</p>
-                            <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${card.tone}`}><Icon name={card.icon} className="size-4" /></span>
-                        </div>
-                        <p className="mt-4 truncate text-2xl font-bold">{data ? (data.counts[card.key] ?? 0).toLocaleString('en-BD') : '—'}</p>
-                        <p className="mt-1 text-[11px] text-secondary-text">Open {card.label.toLowerCase()}</p>
-                    </Link>
-                ))}
-            </div>
-
-            <div className="mt-4 grid min-w-0 gap-4 xl:grid-cols-[1.2fr_.8fr]">
-                <section className="min-w-0 rounded-2xl border border-border-subtle bg-white p-5 sm:p-6">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div><h2 className="font-title text-title-md">Marketplace activity</h2><p className="mt-1 text-xs text-secondary-text">Paid order revenue over the last six months</p></div>
-                        <span className="rounded-full bg-soft-mint px-3 py-1 text-xs font-semibold text-primary">{cash(data?.counts.revenue || 0)} all time</span>
-                    </div>
-                    {months.length ? <div className="mt-6 flex h-48 items-end gap-2 border-b border-border-subtle px-1 sm:gap-4">
-                        {months.map((month) => {
-                            const height = Math.max(8, Math.round((month.revenue / maxRevenue) * 100));
-                            const label = new Date(month._id.year, month._id.month - 1).toLocaleString('en', { month: 'short' });
-                            return <div key={`${month._id.year}-${month._id.month}`} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
-                                <span className="text-[10px] text-secondary-text">{month.total}</span>
-                                <div title={`${label}: ${cash(month.revenue)}`} className="w-full max-w-12 rounded-t-lg bg-primary transition-[height]" style={{ height: `${height}%` }} />
-                                <span className="pb-2 text-[10px] text-secondary-text">{label}</span>
-                            </div>;
-                        })}
-                    </div> : <div className="mt-5 grid h-44 place-items-center rounded-xl bg-main-background px-4 text-center text-sm text-secondary-text">{data ? 'Order activity will appear here when orders are placed.' : 'Loading marketplace activity…'}</div>}
-                </section>
-
-                <section className="min-w-0 rounded-2xl border border-border-subtle bg-white p-5 sm:p-6">
-                    <div className="flex items-center justify-between gap-3"><div><h2 className="font-title text-title-md">Needs attention</h2><p className="mt-1 text-xs text-secondary-text">Reviews waiting for your team</p></div><Icon name="sparkle" className="size-5 text-primary" /></div>
-                    <div className="mt-4 space-y-3">
-                        <Link href="/dashboard/admin/applications" className="flex items-center justify-between gap-3 rounded-xl bg-main-background p-4 transition hover:bg-soft-mint"><span className="min-w-0"><span className="block text-sm font-semibold">Seller applications</span><span className="mt-1 block text-xs text-secondary-text">Identity verification queue</span></span><b className="rounded-full bg-white px-3 py-1.5 text-sm">{data?.pendingSellers ?? '—'}</b></Link>
-                        <Link href="/dashboard/admin/listings" className="flex items-center justify-between gap-3 rounded-xl bg-main-background p-4 transition hover:bg-soft-mint"><span className="min-w-0"><span className="block text-sm font-semibold">Listings for review</span><span className="mt-1 block text-xs text-secondary-text">Moderate new marketplace items</span></span><b className="rounded-full bg-white px-3 py-1.5 text-sm">{data?.pendingListings ?? '—'}</b></Link>
-                    </div>
-                </section>
-            </div>
-
-            <section className="mt-4 min-w-0 overflow-hidden rounded-2xl border border-border-subtle bg-white">
-                <div className="flex items-center justify-between gap-3 border-b border-border-subtle px-5 py-4"><div><h2 className="font-title text-title-md">Recently registered</h2><p className="mt-1 text-xs text-secondary-text">Newest community accounts</p></div><Link href="/dashboard/admin/users" className="shrink-0 text-xs font-semibold text-primary hover:underline">View all</Link></div>
-                {data?.recentUsers.length ? <div className="divide-y divide-border-subtle">
-                    {data.recentUsers.map((user, index) => <div key={String(user._id ?? user.email ?? index)} className="flex min-w-0 items-center gap-3 px-5 py-3.5">
-                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-soft-mint text-xs font-bold text-primary">{String(user.name || 'M').slice(0, 2).toUpperCase()}</span>
-                        <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{String(user.name || 'New member')}</p><p className="truncate text-xs text-secondary-text">{String(user.email || '')}</p></div>
-                        <span className="rounded-full bg-main-background px-3 py-1 text-xs capitalize text-secondary-text">{String(user.role || 'buyer')}</span>
-                    </div>)}
-                </div> : <p className="px-5 py-10 text-center text-sm text-secondary-text">{data ? 'New member accounts will appear here.' : 'Loading recent accounts…'}</p>}
-            </section>
-        </div>
+            )}
+        </DashboardPage>
     );
 }

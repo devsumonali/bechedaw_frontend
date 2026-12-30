@@ -1,5 +1,8 @@
-import { SellerDashboard } from '../../../../(dashboard)/dashboard/seller/SellerDashboard';
+import type { Metadata } from 'next';
+import { SellerOverview } from '@/(dashboard)/dashboard/seller/Overview';
 
-export default function SellerPage() {
-    return <SellerDashboard />;
+export const metadata: Metadata = { title: 'Seller Dashboard' };
+
+export default function Page() {
+    return <SellerOverview />;
 }

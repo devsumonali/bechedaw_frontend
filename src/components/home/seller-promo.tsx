@@ -18,15 +18,12 @@ export function SellerPromo() {
                     />
                 </div>
                 <div className="flex flex-col items-start gap-md">
-                    <span className="inline-flex rounded-full bg-white-surface px-md py-xs font-label text-label-md font-semibold text-primary">
-                        SELL WITH ZERO HASSLE
-                    </span>
                     <h2 className="font-headline text-headline-md-mobile text-primary-text lg:text-headline-md">
                         Your Unused Items Deserve a New Home.
                     </h2>
                     <p className="max-w-144 font-body text-body-lg text-body-muted">
                         Turn the things you no longer need into something valuable. List in minutes,
-                        connect with verified buyers, and get paid securely.
+                        reach buyers near you, and get paid securely.
                     </p>
                     <Link
                         href="/sell"

@@ -1,11 +1,13 @@
-import { Icon } from '@/components/shared/icon';
+import { Reveal } from '@/components/shared/reveal';
+import { Avatar } from '@/components/ui/media';
+import { Stars } from '@/components/ui/panel';
 
 export type CommunityStory = {
+    _id: string;
     quote: string;
-    initials: string;
+    rating: number;
     name: string;
-    city: string;
-    role: string;
+    listingTitle?: string;
 };
 
 export function CommunityStories({ stories }: { stories: CommunityStory[] }) {
@@ -17,45 +19,35 @@ export function CommunityStories({ stories }: { stories: CommunityStory[] }) {
                     <h2 className="font-headline text-headline-md-mobile text-primary-text lg:text-headline-md">
                         Real People. Real Finds.
                     </h2>
-                    <p className="mt-xs font-body text-body-lg text-body-muted">
-                        Stories from buyers and sellers across our community.
+                    <p className="mt-xs text-body-lg text-body-muted">
+                        Reviews written by buyers after their orders arrived.
                     </p>
                 </div>
-                <div className="grid grid-cols-1 gap-lg md:grid-cols-3">
-                    {stories.map((story) => (
-                        <figure
-                            key={story.name}
-                            className="flex flex-col justify-between gap-xl rounded-card border border-border-subtle bg-main-background p-lg shadow-[0_8px_30px_rgba(41,60,53,0.04)]"
-                        >
-                            <div>
-                                <div className="mb-md flex gap-1 text-warm-coral">
-                                    {Array.from({ length: 5 }, (_, i) => (
-                                        <Icon
-                                            key={i}
-                                            name="star"
-                                            className="size-4 fill-warm-coral"
-                                        />
-                                    ))}
+                <div className="grid gap-lg md:grid-cols-3">
+                    {stories.map((story, index) => (
+                        <Reveal key={story._id} delay={index * 0.06}>
+                            <figure className="flex h-full flex-col justify-between gap-lg rounded-card border border-border-subtle bg-main-background p-lg">
+                                <div>
+                                    <Stars rating={story.rating} />
+                                    <blockquote className="mt-md line-clamp-6 text-body-md text-primary-text">
+                                        “{story.quote}”
+                                    </blockquote>
                                 </div>
-                                <blockquote className="font-body text-body-md leading-relaxed text-primary-text">
-                                    “{story.quote}”
-                                </blockquote>
-                            </div>
-                            <figcaption className="flex items-center gap-sm border-t border-border-subtle pt-md">
-                                <span className="flex size-11 items-center justify-center rounded-full bg-soft-mint font-title text-title-md text-primary">
-                                    {story.initials}
-                                </span>
-                                <span className="flex flex-1 flex-col">
-                                    <strong className="font-title text-title-md text-primary-text">
-                                        {story.name}
-                                    </strong>
-                                    <span className="font-label text-label-sm text-secondary-text">
-                                        {story.city} · {story.role}
+                                <figcaption className="flex items-center gap-sm border-t border-border-subtle pt-md">
+                                    <Avatar name={story.name} />
+                                    <span className="min-w-0">
+                                        <strong className="block font-title text-title-md">
+                                            {story.name}
+                                        </strong>
+                                        {story.listingTitle && (
+                                            <span className="block truncate text-label-md font-normal text-body-muted">
+                                                Bought {story.listingTitle}
+                                            </span>
+                                        )}
                                     </span>
-                                </span>
-                                <Icon name="badge" className="size-5 text-primary" />
-                            </figcaption>
-                        </figure>
+                                </figcaption>
+                            </figure>
+                        </Reveal>
                     ))}
                 </div>
             </div>
