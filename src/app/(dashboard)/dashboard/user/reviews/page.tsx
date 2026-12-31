@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ReviewsPage } from '@/(dashboard)/dashboard/shared/AccountPages';
+import { ReviewsPage } from '@/(dashboard)/dashboard/shared/Reviews';
 
 export const metadata: Metadata = { title: 'My Reviews' };
 

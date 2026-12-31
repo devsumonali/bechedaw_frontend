@@ -3,48 +3,46 @@
 import Link from 'next/link';
 import { buttonClass, ButtonLink } from '@/components/ui/button';
 import { FilterBar } from '@/components/ui/filters';
-import { Photo } from '@/components/ui/media';
 import { Pagination } from '@/components/ui/pagination';
 import { StatusBadge } from '@/components/ui/status';
 import { DataTable } from '@/components/ui/table';
 import { useTable } from '@/hooks/use-table';
 import { money, orderNumber, shortDate } from '@/lib/format';
 import type { Order, Payment } from '@/lib/types';
+import { ProductCell } from './ProductCell';
 import { DashboardPage } from './Shell';
 
-const tabs = [
-    { value: '', label: 'All' },
-    { value: 'pending', label: 'Pending' },
-    { value: 'confirmed', label: 'Confirmed' },
-    { value: 'shipped', label: 'Shipped' },
-    { value: 'delivered', label: 'Delivered' },
-    { value: 'cancelled', label: 'Cancelled' },
-    { value: 'refunded', label: 'Refunded' },
-];
-
-/** Purchases of a member, or the sales of a seller. */
-export function OrdersPage({
+/** Everything a member has bought. */
+export function PurchasesPage({
     title,
     basePath,
-    isSales = false,
+    links,
 }: {
     title: string;
     basePath: string;
-    isSales?: boolean;
+    links?: React.ReactNode;
 }) {
-    const table = useTable<Order>('/api/orders', isSales ? { mode: 'sales' } : {});
+    const table = useTable<Order>('/api/orders');
+    const isFiltered = Boolean(table.filters.status || table.filters.q);
+    const shop = <ButtonLink href="/explore">Shop Marketplace</ButtonLink>;
     return (
-        <DashboardPage title={title}>
+        <DashboardPage title={title} action={shop} actions={links}>
             <FilterBar
                 label="Order status"
-                // Sellers see an order only after it is paid, so unpaid states never apply.
-                tabs={
-                    isSales
-                        ? tabs.filter((tab) => !['pending', 'cancelled'].includes(tab.value))
-                        : tabs
-                }
+                tabs={[
+                    { value: '', label: 'All', count: table.counts?.total },
+                    ...['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'refunded'].map(
+                        (status) => ({
+                            value: status,
+                            label: status[0].toUpperCase() + status.slice(1),
+                            count: table.counts && (table.counts[status] ?? 0),
+                        }),
+                    ),
+                ]}
                 active={table.filters.status ?? ''}
                 onTab={(status) => table.filter({ status })}
+                search="Search order ID or product"
+                onSearch={(q) => table.filter({ q })}
             />
             <DataTable
                 caption={title}
@@ -54,47 +52,24 @@ export function OrdersPage({
                 onRetry={table.reload}
                 empty={{
                     icon: 'bag',
-                    title: table.filters.status ? 'No orders with this status' : 'No orders yet',
-                    message: isSales
-                        ? 'Paid orders for your items appear here.'
+                    title: isFiltered ? 'No matching orders' : 'No Orders Yet',
+                    action: !isFiltered && shop,
+                    message: isFiltered
+                        ? 'Try another status or search word.'
                         : 'Items you buy appear here with their delivery progress.',
-                    action:
-                        isSales || table.filters.status ? undefined : (
-                            <ButtonLink href="/explore">Browse Listings</ButtonLink>
-                        ),
                 }}
                 columns={[
+                    { header: 'Order ID', cell: (order) => <strong className="font-semibold">{orderNumber(order._id)}</strong> },
                     {
-                        header: 'Item',
+                        header: 'Product',
                         primary: true,
-                        cell: (order) => (
-                            <span className="flex items-center gap-3">
-                                <span className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-soft-mint">
-                                    <Photo src={order.listingImage} alt="" sizes="48px" />
-                                </span>
-                                <span className="min-w-0">
-                                    <span className="line-clamp-1 font-semibold">
-                                        {order.listingTitle}
-                                    </span>
-                                    <span className="text-label-md font-normal text-body-muted">
-                                        {orderNumber(order._id)}
-                                    </span>
-                                </span>
-                            </span>
-                        ),
+                        cell: (order) => <ProductCell image={order.listingImage} title={order.listingTitle} />,
                     },
+                    { header: 'Seller', cell: (order) => <span className="line-clamp-2 min-w-28 text-body-muted">{order.sellerName}</span> },
+                    { header: 'Amount', cell: (order) => <strong className="whitespace-nowrap font-semibold tabular-nums">{money(order.amount)}</strong> },
+                    { header: 'Payment Status', cell: (order) => <StatusBadge status={order.paymentStatus} /> },
                     {
-                        header: isSales ? 'Buyer' : 'Seller',
-                        cell: (order) => (isSales ? order.buyerName : order.sellerName),
-                    },
-                    { header: 'Date', cell: (order) => shortDate(order.createdAt) },
-                    { header: 'Amount', numeric: true, cell: (order) => money(order.amount) },
-                    {
-                        header: 'Payment',
-                        cell: (order) => <StatusBadge status={order.paymentStatus} />,
-                    },
-                    {
-                        header: 'Status',
+                        header: 'Order Status',
                         cell: (order) => (
                             <StatusBadge
                                 status={
@@ -105,15 +80,17 @@ export function OrdersPage({
                             />
                         ),
                     },
+                    { header: 'Date', cell: (order) => <span className="text-label-md font-normal text-body-muted">{shortDate(order.createdAt)}</span> },
                     {
                         header: 'Actions',
                         isAction: true,
                         cell: (order) => (
                             <Link
                                 href={`${basePath}/${order._id}`}
-                                className={buttonClass({ variant: 'secondary', size: 'sm' })}
+                                aria-label={`View order ${orderNumber(order._id)}`}
+                                className={buttonClass({ variant: 'soft', size: 'sm' })}
                             >
-                                View Order
+                                View Details
                             </Link>
                         ),
                     },

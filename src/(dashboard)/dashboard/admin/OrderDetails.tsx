@@ -33,8 +33,9 @@ export function AdminOrderDetails({ id }: { id: string }) {
     const amount = money(paid?.amount ?? order.amount);
     return (
         <DashboardPage
-            title={`Order ${orderNumber(order._id)}`}
+            title="Admin Order Control"
             trail={[['Admin', '/dashboard/admin'], list]}
+            reference={orderNumber(order._id)}
             actions={
                 (paid || isRequested) && (
                     <>
@@ -133,12 +134,15 @@ export function AdminOrderDetails({ id }: { id: string }) {
                 </div>
             )}
             <div className="grid items-start gap-lg xl:grid-cols-12">
+                <Panel title="Order Timeline" className="xl:col-span-12">
+                    <OrderTimeline order={order} />
+                </Panel>
                 <div className="grid gap-lg xl:col-span-8">
                     <Panel
                         title="Order & Escrow Breakdown"
                         action={<StatusBadge status={order.status} />}
                     >
-                        <div className="flex flex-wrap items-center gap-md rounded-media bg-main-background p-md">
+                        <div className="flex flex-wrap items-center gap-md rounded-media border border-border-subtle bg-light-green-surface p-md">
                             <span className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-soft-mint">
                                 <Photo src={order.listingImage} alt="" sizes="80px" />
                             </span>
@@ -170,9 +174,6 @@ export function AdminOrderDetails({ id }: { id: string }) {
                                 {money(order.amount)}
                             </span>
                         </div>
-                    </Panel>
-                    <Panel title="Order Timeline">
-                        <OrderTimeline order={order} />
                     </Panel>
                     <Panel title="Payment Attempts">
                         {payments.length ? (

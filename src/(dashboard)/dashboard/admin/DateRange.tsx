@@ -14,7 +14,7 @@ export function DateRange({
     return (
         <div className="flex flex-wrap items-center gap-3 font-label text-label-lg text-body-muted">
             <label className="flex items-center gap-2">
-                From
+                <span className="w-10 sm:w-auto">From</span>
                 <input
                     type="date"
                     value={from}
@@ -24,7 +24,7 @@ export function DateRange({
                 />
             </label>
             <label className="flex items-center gap-2">
-                To
+                <span className="w-10 sm:w-auto">To</span>
                 <input
                     type="date"
                     value={to}

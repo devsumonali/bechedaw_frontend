@@ -64,10 +64,11 @@ export function AdminApplicationDetails({ id }: { id: string }) {
         <DashboardPage
             title={name}
             trail={[['Admin', '/dashboard/admin'], list]}
+            reference={`#APP-${application._id.slice(0, 6).toUpperCase()}`}
             actions={
                 isPending && (
                     <>
-                        <Button variant="danger-outline" onClick={() => decide('rejected')}>
+                        <Button variant="soft-danger" onClick={() => decide('rejected')}>
                             Reject
                         </Button>
                         <Button onClick={() => decide('approved')}>Approve Seller</Button>
@@ -77,7 +78,7 @@ export function AdminApplicationDetails({ id }: { id: string }) {
         >
             <div className="grid items-start gap-lg xl:grid-cols-12">
                 <div className="grid gap-lg xl:col-span-8">
-                    <Panel title="NID and Identity Document">
+                    <Panel title="NID & Identity Verification">
                         <IdentityDocument document={application.nidOrDocument} />
                     </Panel>
                     <Panel title="Business Description">

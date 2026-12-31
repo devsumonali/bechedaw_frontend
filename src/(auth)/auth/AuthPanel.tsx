@@ -11,10 +11,12 @@ export function AuthPanel({ register = false }: { register?: boolean }) {
                 href="/"
                 className="flex items-center gap-2 font-title text-title-md font-bold text-primary-text"
             >
-                <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-white">
-                    <Icon name="camera" className="size-5" />
+                <span className="flex size-10 items-center justify-center rounded-xl bg-linear-to-br from-primary to-primary-hover text-white">
+                    <Icon name="bag" className="size-5" />
                 </span>
-                Bechedaw.com
+                <span>
+                    Bechedaw<span className="text-primary">.com</span>
+                </span>
             </Link>
             <div>
                 {register ? (
@@ -46,10 +48,18 @@ export function AuthPanel({ register = false }: { register?: boolean }) {
                     </>
                 )}
             </div>
-            <p className="flex items-center gap-2 font-label text-label-sm text-primary-hover">
-                <Icon name="shield" className="size-4" />
-                Payments protected by SSLCommerz
-            </p>
+            {register ? (
+                <p className="flex gap-2 rounded-media border border-border-subtle bg-white-surface p-md text-label-md font-normal text-body-muted">
+                    <Icon name="info" className="mt-0.5 size-4 shrink-0 text-primary" />
+                    Seller accounts need NID verification and admin approval before publishing
+                    listings.
+                </p>
+            ) : (
+                <p className="flex items-center gap-2 font-label text-label-md text-primary-hover">
+                    <Icon name="shield" className="size-4" />
+                    Payments protected by SSLCommerz
+                </p>
+            )}
         </aside>
     );
 }

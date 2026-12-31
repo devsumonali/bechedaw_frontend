@@ -81,7 +81,7 @@ export function AdminReviews() {
                                 </p>
                             </div>
                             <Button
-                                variant="danger-outline"
+                                variant="soft-danger"
                                 size="sm"
                                 aria-label={`Remove the review by ${review.reviewerName}`}
                                 onClick={() =>

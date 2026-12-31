@@ -12,7 +12,7 @@ export type SessionUser = {
 };
 
 export type PageInfo = { page: number; limit: number; total: number; pages: number };
-export type Page<T> = { data: T[]; pagination: PageInfo };
+export type Page<T> = { data: T[]; pagination: PageInfo; counts?: Record<string, number> };
 
 export type Category = {
     _id: string;
@@ -73,6 +73,7 @@ export type Order = {
     shippingName?: string;
     shippingPhone?: string;
     shippingAddress?: string;
+    shippingCity?: string;
     createdAt: string;
     paidAt?: string;
     shippedAt?: string;
@@ -90,6 +91,7 @@ export type Order = {
 
 export type Notification = {
     _id: string;
+    type?: string;
     title: string;
     message: string;
     link?: string;

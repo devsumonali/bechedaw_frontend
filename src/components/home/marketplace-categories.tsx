@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/shared/icon';
 import { Reveal } from '@/components/shared/reveal';
+import { ButtonLink } from '@/components/ui/button';
 import { Photo } from '@/components/ui/media';
 import { count } from '@/lib/format';
 import type { Category } from '@/lib/types';
@@ -8,7 +9,7 @@ import type { Category } from '@/lib/types';
 export function CategoryCard({ category }: { category: Category }) {
     return (
         <Link
-            href={`/explore?category=${encodeURIComponent(category._id)}`}
+            href={`/categories/${encodeURIComponent(category._id)}`}
             className="group flex h-full flex-col gap-md rounded-card border border-border-subtle bg-white-surface p-md shadow-[0_8px_30px_rgba(41,60,53,0.04)] transition-all duration-card-hover ease-card-hover hover:-translate-y-1 hover:border-primary hover:shadow-[0_16px_40px_rgba(22,133,107,0.08)]"
         >
             <div className="relative aspect-4/3 overflow-hidden rounded-media bg-light-green-surface">
@@ -19,15 +20,10 @@ export function CategoryCard({ category }: { category: Category }) {
                     className="object-cover transition-transform duration-card-hover group-hover:scale-105"
                 />
             </div>
-            <div className="flex flex-1 items-start justify-between gap-md px-xs">
+            <div className="flex flex-1 items-center justify-between gap-md px-xs">
                 <div>
-                    <h3 className="font-title text-title-lg text-primary-text">{category.name}</h3>
-                    {category.description && (
-                        <p className="mt-0.5 line-clamp-2 text-label-lg font-normal text-body-muted">
-                            {category.description}
-                        </p>
-                    )}
-                    <p className="mt-1 text-label-lg tabular-nums text-primary-hover">
+                    <h3 className="font-title text-title-md text-primary-text">{category.name}</h3>
+                    <p className="text-label-md tabular-nums text-body-muted">
                         {count(category.count)} {category.count === 1 ? 'listing' : 'listings'}
                     </p>
                 </div>
@@ -56,13 +52,10 @@ export function MarketplaceCategories({ categories }: { categories: Category[] }
                             Find exactly what you need, all in one place.
                         </p>
                     </div>
-                    <Link
-                        href="/categories"
-                        className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:underline"
-                    >
+                    <ButtonLink href="/categories" variant="secondary" className="self-start shadow-sm">
                         Browse all categories
-                        <Icon name="arrow" className="size-4" />
-                    </Link>
+                        <Icon name="arrow" className="size-4 text-primary" />
+                    </ButtonLink>
                 </div>
                 <div className="grid gap-lg sm:grid-cols-2 lg:grid-cols-3">
                     {categories.slice(0, 6).map((category, index) => (

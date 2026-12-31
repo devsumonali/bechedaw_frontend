@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { FcGoogle } from 'react-icons/fc';
 import { AuthPanel } from '@/(auth)/auth/AuthPanel';
 import { Icon } from '@/components/shared/icon';
 import { PasswordField } from '@/components/shared/PasswordField';
+import { Button } from '@/components/ui/button';
 import { errorMessage } from '@/lib/format';
 import { compressImage } from '@/lib/images';
-import { passwordProblem, registerWithEmail } from '@/services/authService';
+import { passwordProblem, registerWithEmail, signInWithGoogle } from '@/services/authService';
 
 export function RegisterForm({ defaultRole }: { defaultRole: 'buyer' | 'seller' }) {
     const [role, setRole] = useState(defaultRole);
@@ -50,29 +52,36 @@ export function RegisterForm({ defaultRole }: { defaultRole: 'buyer' | 'seller' 
             setBusy(false);
         }
     }
+    async function continueWithGoogle() {
+        try {
+            window.location.assign(await signInWithGoogle(`${window.location.origin}/dashboard`));
+        } catch (cause) {
+            setError(errorMessage(cause, 'Google sign-in is not available.'));
+        }
+    }
     return (
         <main className="flex min-h-[calc(100vh-10rem)] items-center justify-center bg-main-background px-4 py-8">
-            <section className="flex w-full max-w-240 overflow-hidden rounded-2xl border border-border-subtle bg-white-surface shadow-[0_18px_70px_rgba(41,60,53,.08)]">
+            <section className="flex w-full max-w-5xl overflow-hidden rounded-card border border-border-subtle bg-white-surface shadow-[0_18px_70px_rgba(41,60,53,.08)]">
                 <AuthPanel register />
                 <div className="w-full p-6 sm:p-9 lg:w-[62%]">
                     <h1 className="font-headline text-headline-md text-primary-text">
                         Create Your Account
                     </h1>
-                    <p className="mt-1 font-body text-label-lg text-secondary-text">
+                    <p className="mt-1 font-body text-body-md text-body-muted">
                         Choose your role and fill in your details.
                     </p>
                     <form onSubmit={submit} className="mt-5">
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 gap-3 max-[359px]:grid-cols-1">
                             <button
                                 type="button"
                                 aria-pressed={role === 'buyer'}
                                 onClick={() => setRole('buyer')}
-                                className={`rounded-2xl border p-3 text-left transition ${role === 'buyer' ? 'border-primary bg-[#f4faf6] ring-1 ring-primary' : 'border-border-subtle hover:border-primary/50'}`}
+                                className={`rounded-media border p-3 text-left transition ${role === 'buyer' ? 'border-primary bg-[#f4faf6] ring-1 ring-primary' : 'border-border-subtle hover:border-primary/50'}`}
                             >
                                 <span className="flex justify-between font-label text-label-md font-semibold">
-                                    BUY <Icon name="camera" className="size-4 text-primary" />
+                                    BUY <Icon name="bag" className="size-4 text-primary" />
                                 </span>
-                                <span className="mt-1 block font-body text-label-sm text-body-muted">
+                                <span className="mt-1 block text-label-md font-normal text-body-muted">
                                     Discover products and shop from trusted sellers.
                                 </span>
                             </button>
@@ -80,18 +89,18 @@ export function RegisterForm({ defaultRole }: { defaultRole: 'buyer' | 'seller' 
                                 type="button"
                                 aria-pressed={role === 'seller'}
                                 onClick={() => setRole('seller')}
-                                className={`rounded-2xl border p-3 text-left transition ${role === 'seller' ? 'border-primary bg-[#f4faf6] ring-1 ring-primary' : 'border-border-subtle hover:border-primary/50'}`}
+                                className={`rounded-media border p-3 text-left transition ${role === 'seller' ? 'border-primary bg-[#f4faf6] ring-1 ring-primary' : 'border-border-subtle hover:border-primary/50'}`}
                             >
                                 <span className="flex justify-between font-label text-label-md font-semibold">
-                                    SELL <Icon name="badge" className="size-4 text-warm-coral" />
+                                    SELL <Icon name="store" className="size-4 text-warm-coral" />
                                 </span>
-                                <span className="mt-1 block font-body text-label-sm text-body-muted">
-                                    List your products and reach local buyers.
+                                <span className="mt-1 block text-label-md font-normal text-body-muted">
+                                    List your products and reach buyers. Needs admin approval.
                                 </span>
                             </button>
                         </div>
                         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                            <label className="font-label text-label-sm">
+                            <label className="font-label text-label-lg">
                                 Full Name
                                 <input
                                     required
@@ -99,10 +108,10 @@ export function RegisterForm({ defaultRole }: { defaultRole: 'buyer' | 'seller' 
                                     minLength={2}
                                     autoComplete="name"
                                     placeholder="Your full name"
-                                    className="mt-1 h-10 w-full rounded-input border border-border-subtle bg-main-background px-3 font-body text-label-md outline-none focus:border-primary"
+                                    className="field mt-1.5 font-normal"
                                 />
                             </label>
-                            <label className="font-label text-label-sm">
+                            <label className="font-label text-label-lg">
                                 Phone Number
                                 <input
                                     required
@@ -110,10 +119,10 @@ export function RegisterForm({ defaultRole }: { defaultRole: 'buyer' | 'seller' 
                                     type="tel"
                                     autoComplete="tel"
                                     placeholder="+880 1711-000000"
-                                    className="mt-1 h-10 w-full rounded-input border border-border-subtle bg-main-background px-3 font-body text-label-md outline-none focus:border-primary"
+                                    className="field mt-1.5 font-normal"
                                 />
                             </label>
-                            <label className="font-label text-label-sm">
+                            <label className="font-label text-label-lg">
                                 Email Address
                                 <input
                                     required
@@ -121,53 +130,53 @@ export function RegisterForm({ defaultRole }: { defaultRole: 'buyer' | 'seller' 
                                     type="email"
                                     autoComplete="email"
                                     placeholder="you@example.com"
-                                    className="mt-1 h-10 w-full rounded-input border border-border-subtle bg-main-background px-3 font-body text-label-md outline-none focus:border-primary"
+                                    className="field mt-1.5 font-normal"
                                 />
                             </label>
-                            <label className="font-label text-label-sm">
+                            <label className="font-label text-label-lg">
                                 Profile Image
                                 <input
                                     name="image"
                                     type="file"
                                     accept="image/png,image/jpeg,image/webp"
-                                    className="mt-1 h-10 w-full rounded-input border border-border-subtle bg-main-background px-2 py-1.5 font-body text-[11px]"
+                                    className="field mt-1.5 cursor-pointer py-1.5 pl-1.5! text-label-md font-normal text-body-muted file:mr-3 file:h-full file:cursor-pointer file:rounded-xl file:border-0 file:bg-soft-mint file:px-3 file:font-semibold file:text-primary-hover"
                                 />
                             </label>
-                            <label className="font-label text-label-sm">
+                            <label className="font-label text-label-lg">
                                 Password
                                 <PasswordField
                                     name="password"
                                     minLength={6}
                                     autoComplete="new-password"
                                     placeholder="6+ characters, Aa"
-                                    className="h-10 w-full rounded-input border border-border-subtle bg-main-background px-3 pr-11 font-body text-label-md outline-none focus:border-primary"
                                 />
                             </label>
-                            <label className="font-label text-label-sm">
+                            <label className="font-label text-label-lg">
                                 Confirm Password
                                 <PasswordField
                                     name="confirmPassword"
                                     minLength={6}
                                     autoComplete="new-password"
                                     placeholder="Re-enter password"
-                                    className="h-10 w-full rounded-input border border-border-subtle bg-main-background px-3 pr-11 font-body text-label-md outline-none focus:border-primary"
                                 />
                             </label>
                         </div>
-                        <label className="mt-3 flex items-start gap-2 font-label text-label-sm text-body-muted">
-                            <input required type="checkbox" className="mt-0.5 accent-primary" />I
-                            agree to Bechedaw’s{' '}
-                            <Link href="/terms" className="text-primary underline">
-                                Terms &amp; Conditions
-                            </Link>{' '}
-                            and{' '}
-                            <Link href="/privacy" className="text-primary underline">
-                                Privacy Policy
-                            </Link>
-                            .
+                        <label className="mt-4 flex items-start gap-2 text-label-lg font-normal text-body-muted">
+                            <input required type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" />
+                            <span>
+                                I agree to Bechedaw’s{' '}
+                                <Link href="/terms" className="text-primary underline">
+                                    Terms &amp; Conditions
+                                </Link>{' '}
+                                and{' '}
+                                <Link href="/privacy" className="text-primary underline">
+                                    Privacy Policy
+                                </Link>
+                                .
+                            </span>
                         </label>
                         {role === 'seller' && (
-                            <p className="mt-2 rounded-lg bg-soft-mint px-3 py-2 font-label text-label-sm text-primary-hover">
+                            <p className="mt-2 rounded-media bg-soft-mint px-4 py-3 text-label-lg font-normal text-primary-hover">
                                 Seller accounts need NID verification and admin approval before
                                 publishing listings.
                             </p>
@@ -175,19 +184,30 @@ export function RegisterForm({ defaultRole }: { defaultRole: 'buyer' | 'seller' 
                         {error && (
                             <p
                                 role="alert"
-                                className="mt-3 rounded-lg bg-soft-coral px-3 py-2 font-body text-label-md text-[#9a3e2b]"
+                                className="mt-3 rounded-media bg-soft-coral px-4 py-3 text-body-md"
                             >
                                 {error}
                             </p>
                         )}
-                        <button
-                            disabled={busy}
-                            className="mt-4 h-11 w-full rounded-btn bg-primary font-label text-label-md font-semibold text-white transition hover:bg-primary-hover disabled:opacity-60"
-                        >
-                            {busy ? 'Creating account…' : 'Create Account'}
-                        </button>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                            <Button type="submit" size="lg" busy={busy} className="flex-1">
+                                {busy ? 'Creating Account' : 'Create Account'}
+                            </Button>
+                            {/* A Google account always starts as a buyer. */}
+                            {role === 'buyer' && (
+                                <Button
+                                    variant="secondary"
+                                    size="lg"
+                                    disabled={busy}
+                                    onClick={() => void continueWithGoogle()}
+                                >
+                                    <FcGoogle aria-hidden="true" className="size-4" />
+                                    Google
+                                </Button>
+                            )}
+                        </div>
                     </form>
-                    <p className="mt-4 text-center font-body text-label-md text-body-muted">
+                    <p className="mt-4 text-center text-body-md text-body-muted">
                         Already have an account?{' '}
                         <Link href="/login" className="font-semibold text-primary hover:underline">
                             Login here

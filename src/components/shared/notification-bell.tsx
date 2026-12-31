@@ -80,6 +80,13 @@ export function NotificationBell() {
                             </p>
                         )}
                     </div>
+                    <Link
+                        href="/notifications"
+                        onClick={close}
+                        className="mt-3 block rounded-btn border border-border-subtle py-2 text-center font-label text-label-md font-semibold transition-colors hover:border-primary hover:bg-soft-mint"
+                    >
+                        See All Notifications
+                    </Link>
                 </div>
             )}
         </div>

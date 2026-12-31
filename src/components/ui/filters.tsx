@@ -52,7 +52,7 @@ export function FilterBar({
                         event.preventDefault();
                         onSearch(String(new FormData(event.currentTarget).get('q') ?? '').trim());
                     }}
-                    className="flex h-11 min-w-0 flex-1 basis-64 items-center rounded-btn border border-border-subtle bg-main-background pl-4 pr-1 focus-within:border-primary sm:ml-auto sm:max-w-sm"
+                    className="flex h-11 min-w-0 flex-1 basis-64 items-center rounded-btn border border-border-subtle bg-main-background pl-4 pr-1 xl:ml-auto xl:max-w-sm"
                 >
                     <input
                         name="q"
@@ -95,7 +95,7 @@ export function FilterSelect({
             aria-label={label}
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            className="h-11 rounded-btn border border-border-subtle bg-white-surface px-4 font-label text-label-lg"
+            className="h-11 rounded-btn border border-border-subtle bg-main-background px-4 font-label text-label-lg"
         >
             {options.map(([id, text]) => (
                 <option key={id} value={id}>

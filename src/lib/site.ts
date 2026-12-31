@@ -6,7 +6,7 @@ export const site = {
     email: 'support@bechedaw.com',
     phone: '+880 9600-000000',
     address: 'Dhanmondi, Dhaka 1209, Bangladesh',
-    hours: 'Saturday to Thursday, 10 AM – 7 PM',
+    hours: 'Saturday to Thursday, 10\u00a0AM\u00a0–\u00a07\u00a0PM',
     socials: {
         facebook: 'https://www.facebook.com/',
         x: 'https://x.com/',

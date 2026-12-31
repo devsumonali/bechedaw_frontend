@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { ListingCard } from '@/components/listings/ListingCard';
 import { Icon } from '@/components/shared/icon';
 import { Reveal } from '@/components/shared/reveal';
@@ -24,16 +23,13 @@ export function FeaturedListings({
                             Handpicked Finds for You
                         </h2>
                         <p className="mt-xs text-body-lg text-body-muted">
-                            Featured items and the newest listings from reviewed sellers.
+                            Discover great products at prices worth exploring.
                         </p>
                     </div>
-                    <Link
-                        href="/explore"
-                        className="inline-flex items-center gap-2 font-label text-label-lg text-primary hover:underline"
-                    >
-                        View all listings
-                        <Icon name="arrow" className="size-4" />
-                    </Link>
+                    <ButtonLink href="/explore" variant="secondary" className="self-start shadow-sm">
+                        View All Listings
+                        <Icon name="arrow" className="size-4 text-primary" />
+                    </ButtonLink>
                 </div>
                 {error ? (
                     <ErrorState message={error} onRetry={onRetry} />

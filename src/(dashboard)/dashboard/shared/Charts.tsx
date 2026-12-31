@@ -10,7 +10,15 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
-import { count, monthLabel } from '@/lib/format';
+import { count, money, monthLabel } from '@/lib/format';
+
+/** Compares this month with the last one. Without an earlier month there is nothing to compare. */
+export function monthlyChange(rows: Array<{ revenue: number }>) {
+    const [previous, current] = rows.slice(-2).map((row) => row.revenue);
+    if (!previous) return `${money(current)} this mo`;
+    const change = Math.round(((current - previous) / previous) * 100);
+    return `${change > 0 ? '+' : ''}${change}% this mo`;
+}
 
 type Series<Key extends string> = { key: Key; label: string; isCoral?: boolean };
 
@@ -81,6 +89,7 @@ export function MonthlyChart<Key extends string>({
                                 fill={isCoral ? '#ff8766' : '#16856b'}
                                 radius={[4, 4, 0, 0]}
                                 maxBarSize={26}
+                                isAnimationActive={false}
                             />
                         ))}
                     </BarChart>
@@ -116,6 +125,56 @@ export function MonthlyChart<Key extends string>({
                 </table>
             </details>
         </>
+    );
+}
+
+/** Six months of revenue as plain bars, with the current month highlighted. */
+export function RevenueBars({
+    rows,
+    emptyText,
+}: {
+    rows: Array<{ month: string; revenue: number }>;
+    emptyText: string;
+}) {
+    const largest = Math.max(...rows.map((row) => row.revenue), 0);
+    if (!largest)
+        return (
+            <p className="grid h-52 place-items-center rounded-media bg-light-green-surface px-6 text-center text-body-md text-body-muted">
+                {emptyText}
+            </p>
+        );
+    return (
+        <ul aria-label="Revenue by month" className="grid h-60 grid-cols-6 gap-2">
+            {rows.map((row, index) => {
+                const isCurrent = index === rows.length - 1;
+                return (
+                    <li
+                        key={row.month}
+                        tabIndex={0}
+                        className="group flex min-w-0 flex-col items-center rounded-lg pt-8"
+                    >
+                        <div className="flex w-full max-w-9 flex-1 items-end">
+                            <div
+                                className={`relative min-h-1 w-full rounded-t-lg transition-colors ${isCurrent ? 'bg-primary' : 'bg-soft-mint group-hover:bg-primary/40 group-focus:bg-primary/40'}`}
+                                style={{ height: `${(row.revenue / largest) * 100}%` }}
+                            >
+                                {/* The amount shows for the current month, and for any other on hover or tap. */}
+                                <span
+                                    className={`pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-white-surface px-1 text-label-sm font-semibold tabular-nums ${isCurrent ? '' : 'z-10 opacity-0 shadow-sm group-hover:opacity-100 group-focus:opacity-100'}`}
+                                >
+                                    {count(row.revenue)}
+                                </span>
+                            </div>
+                        </div>
+                        <span
+                            className={`mt-2 text-label-md ${isCurrent ? 'font-semibold' : 'font-normal text-body-muted'}`}
+                        >
+                            {monthLabel(row.month)}
+                        </span>
+                    </li>
+                );
+            })}
+        </ul>
     );
 }
 

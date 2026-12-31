@@ -16,10 +16,8 @@ export function SellerGate({ children }: { children: React.ReactNode }) {
     if (openPages.includes(section)) return children;
     if (user?.sellerStatus !== 'approved')
         return (
-            <DashboardPage title="Seller Status">
-                <div className="max-w-3xl">
-                    <SellerApplication />
-                </div>
+            <DashboardPage title="Seller Application Status">
+                <SellerApplication />
             </DashboardPage>
         );
     if (user.isSuspended)

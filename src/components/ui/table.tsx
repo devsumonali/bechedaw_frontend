@@ -8,11 +8,11 @@ export type Column<T> = {
     numeric?: boolean;
     /** Marks the column that names the row. It becomes the heading of the card on phones. */
     primary?: boolean;
-    /** Hides the header text, for a column that holds only buttons. */
+    /** Marks a column that holds only buttons. */
     isAction?: boolean;
 };
 
-/** A table on wide screens and a list of cards on phones, from the same column definitions. */
+/** A table where its columns fit and a list of cards where they do not, whatever the screen size. */
 export function DataTable<T extends { _id: string }>({
     caption,
     columns,
@@ -52,9 +52,18 @@ export function DataTable<T extends { _id: string }>({
     const heading = columns.find((column) => column.primary) ?? columns[0];
     const details = columns.filter((column) => column !== heading && !column.isAction);
     const actions = columns.filter((column) => column.isAction);
+    const [asTable, asCards] =
+        columns.length > 6
+            ? ['@5xl:block', '@5xl:hidden']
+            : columns.length > 5
+              ? ['@4xl:block', '@4xl:hidden']
+              : ['@2xl:block', '@2xl:hidden'];
     return (
-        <div aria-busy={loading} className={loading ? 'opacity-60 transition-opacity' : ''}>
-            <div className="hidden overflow-x-auto rounded-card border border-border-subtle bg-white-surface p-sm md:block">
+        <div
+            aria-busy={loading}
+            className={`@container ${loading ? 'opacity-60 transition-opacity' : ''}`}
+        >
+            <div className={`hidden overflow-x-auto rounded-card border border-border-subtle bg-white-surface p-sm ${asTable}`}>
                 <table className="w-full text-left font-body text-body-md">
                     <caption className="sr-only">{caption}</caption>
                     <thead>
@@ -63,13 +72,9 @@ export function DataTable<T extends { _id: string }>({
                                 <th
                                     key={column.header}
                                     scope="col"
-                                    className={`whitespace-nowrap px-4 py-3 font-semibold ${column.numeric ? 'text-right' : ''}`}
+                                    className={`whitespace-nowrap px-4 py-3 font-semibold ${column.numeric || column.isAction ? 'text-right' : ''}`}
                                 >
-                                    {column.isAction ? (
-                                        <span className="sr-only">{column.header}</span>
-                                    ) : (
-                                        column.header
-                                    )}
+                                    {column.header}
                                 </th>
                             ))}
                         </tr>
@@ -90,7 +95,7 @@ export function DataTable<T extends { _id: string }>({
                     </tbody>
                 </table>
             </div>
-            <ul aria-label={caption} className="grid gap-md md:hidden">
+            <ul aria-label={caption} className={`grid gap-md @xl:grid-cols-2 ${asCards}`}>
                 {rows.map((row) => (
                     <li
                         key={row._id}

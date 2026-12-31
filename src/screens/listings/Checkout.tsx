@@ -24,14 +24,14 @@ type Listing = {
 type Profile = { name: string; phone: string; address: string };
 
 const fields = [
-    ['shippingName', 'Receiver’s name', 'name', 'text', 'Full name'],
-    ['shippingPhone', 'Mobile number', 'tel', 'tel', '01XXXXXXXXX'],
-    ['shippingCity', 'City or district', 'address-level2', 'text', 'Dhaka'],
+    ['shippingName', 'Full Name', 'name', 'text', 'Full name'],
+    ['shippingPhone', 'Phone Number', 'tel', 'tel', '01XXXXXXXXX'],
+    ['shippingCity', 'City / District', 'address-level2', 'text', 'Dhaka'],
 ] as const;
 
 export function Checkout({ listingId }: { listingId: string }) {
     const { user, status } = useRequiredSession('user', 'seller');
-    const listing = useApi<{ data: { listing: Listing } }>(
+    const listing = useApi<{ data: { listing: Listing; seller?: { name?: string; businessName?: string } } }>(
         user ? `/api/listings/${encodeURIComponent(listingId)}?view=0` : null,
     );
     const profile = useApi<{ data: Profile }>(user ? '/api/profile' : null);
@@ -81,17 +81,25 @@ export function Checkout({ listingId }: { listingId: string }) {
             </main>
         );
     const saved = profile.data?.data;
+    const seller = listing.data?.data.seller;
+    const sellerName = seller?.businessName || seller?.name || 'Bechedaw seller';
     const isReady = item && (saved || profile.error);
     return (
         <main className="min-h-[70vh] bg-main-background px-lg py-xl">
-            <div className="mx-auto max-w-5xl">
+            <div className="mx-auto max-w-container-max lg:px-sm">
                 <Breadcrumb
                     trail={item ? [[item.title, `/listings/${item._id}`]] : []}
                     current="Checkout"
                 />
-                <h1 className="mt-3 font-headline text-headline-md-mobile lg:text-headline-md">
-                    Secure Checkout
-                </h1>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <h1 className="font-headline text-headline-md-mobile lg:text-headline-md">
+                        Secure Checkout
+                    </h1>
+                    <p className="flex items-center gap-1.5 font-label text-label-lg text-primary">
+                        <Icon name="lock" className="size-4" />
+                        Payment held until delivery
+                    </p>
+                </div>
                 {!isReady ? (
                     <div className="mt-lg">
                         <BlockSkeleton />
@@ -101,50 +109,82 @@ export function Checkout({ listingId }: { listingId: string }) {
                         onSubmit={pay}
                         className="mt-lg grid items-start gap-lg lg:grid-cols-[1.4fr_1fr]"
                     >
-                        <Panel
-                            title="Delivery Details"
-                            description="The seller uses these details to send your item."
-                        >
-                            <div className="grid gap-md sm:grid-cols-2">
-                                {fields.map(([name, label, autoComplete, type, placeholder]) => (
-                                    <label key={name} className="font-label text-label-lg">
-                                        {label}
-                                        <input
+                        <div className="grid gap-lg">
+                            <Panel
+                                title="1. Delivery Address"
+                                description="The seller uses these details to send your item."
+                                className="lg:p-xl"
+                            >
+                                <div className="grid gap-md sm:grid-cols-2">
+                                    {fields.map(([name, label, autoComplete, type, placeholder]) => (
+                                        <label key={name} className="font-label text-label-lg">
+                                            {label}
+                                            <input
+                                                required
+                                                name={name}
+                                                type={type}
+                                                autoComplete={autoComplete}
+                                                placeholder={placeholder}
+                                                minLength={2}
+                                                defaultValue={
+                                                    name === 'shippingName'
+                                                        ? saved?.name
+                                                        : name === 'shippingPhone'
+                                                          ? saved?.phone
+                                                          : ''
+                                                }
+                                                className="field mt-1.5 font-normal"
+                                            />
+                                        </label>
+                                    ))}
+                                    <label className="font-label text-label-lg sm:col-span-2">
+                                        Street Address
+                                        <textarea
                                             required
-                                            name={name}
-                                            type={type}
-                                            autoComplete={autoComplete}
-                                            placeholder={placeholder}
-                                            minLength={2}
-                                            defaultValue={
-                                                name === 'shippingName'
-                                                    ? saved?.name
-                                                    : name === 'shippingPhone'
-                                                      ? saved?.phone
-                                                      : ''
-                                            }
+                                            name="shippingStreet"
+                                            autoComplete="street-address"
+                                            minLength={8}
+                                            maxLength={300}
+                                            rows={3}
+                                            defaultValue={saved?.address}
+                                            placeholder="House, road, area, and postal code"
                                             className="field mt-1.5 font-normal"
                                         />
                                     </label>
-                                ))}
-                                <label className="font-label text-label-lg sm:col-span-2">
-                                    Street address
-                                    <textarea
-                                        required
-                                        name="shippingStreet"
-                                        autoComplete="street-address"
-                                        minLength={8}
-                                        maxLength={300}
-                                        rows={3}
-                                        defaultValue={saved?.address}
-                                        placeholder="House, road, area, and postal code"
-                                        className="field mt-1.5 font-normal"
-                                    />
-                                </label>
-                            </div>
-                        </Panel>
-                        <Panel title="Order Summary">
-                            <div className="flex items-center gap-3">
+                                </div>
+                            </Panel>
+                            <Panel title="2. Payment Method" className="lg:p-xl">
+                                <div className="flex items-center gap-md rounded-media border-2 border-primary bg-soft-mint p-md">
+                                    <Icon name="card" className="size-6 shrink-0 text-primary" />
+                                    <div className="min-w-0 flex-1">
+                                        <p className="font-title text-title-md">SSLCommerz</p>
+                                        <p className="text-label-md font-normal text-body-muted">
+                                            You choose the method on the next page.
+                                        </p>
+                                    </div>
+                                    <Icon name="check-circle" className="size-5 shrink-0 text-primary" />
+                                </div>
+                                <ul className="mt-md grid gap-2 sm:grid-cols-3">
+                                    {[
+                                        ['bKash & Nagad', 'Mobile wallets'],
+                                        ['Visa & Mastercard', 'Debit or credit card'],
+                                        ['Net banking', 'Bangladeshi banks'],
+                                    ].map(([name, note]) => (
+                                        <li
+                                            key={name}
+                                            className="rounded-media border border-border-subtle bg-main-background p-md"
+                                        >
+                                            <span className="block font-label text-label-lg">{name}</span>
+                                            <span className="text-label-md font-normal text-body-muted">
+                                                {note}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </Panel>
+                        </div>
+                        <Panel title="Order Summary" className="lg:p-xl">
+                            <div className="flex items-center gap-3 rounded-media border border-border-subtle bg-light-green-surface p-md">
                                 <span className="relative size-20 shrink-0 overflow-hidden rounded-media bg-soft-mint">
                                     <Photo src={item.images[0]} alt="" sizes="80px" />
                                 </span>
@@ -153,6 +193,9 @@ export function Checkout({ listingId }: { listingId: string }) {
                                         {item.title}
                                     </p>
                                     <p className="text-label-lg font-normal text-body-muted">
+                                        Seller: {sellerName}
+                                    </p>
+                                    <p className="text-label-md font-normal text-body-muted">
                                         {conditionLabel(item.condition)} · {item.location}
                                     </p>
                                 </div>
@@ -160,9 +203,9 @@ export function Checkout({ listingId }: { listingId: string }) {
                             <div className="mt-4 border-t border-border-subtle">
                                 <Details
                                     items={[
-                                        ['Item price', money(item.price)],
+                                        ['Subtotal', money(item.price)],
                                         [
-                                            'Total to pay',
+                                            'Total',
                                             <span
                                                 key="total"
                                                 className="font-title text-title-lg text-primary"
@@ -182,7 +225,7 @@ export function Checkout({ listingId }: { listingId: string }) {
                                 </p>
                             )}
                             <Button type="submit" size="lg" busy={busy} className="w-full">
-                                {busy ? 'Opening Payment Page' : 'Pay with SSLCommerz'}
+                                {busy ? 'Opening Payment Page' : `Confirm & Pay ${money(item.price)}`}
                             </Button>
                             <p className="mt-3 flex items-start gap-2 text-label-lg font-normal text-body-muted">
                                 <Icon name="lock" className="mt-0.5 size-4 shrink-0 text-primary" />

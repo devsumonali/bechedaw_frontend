@@ -10,7 +10,7 @@ import { useApi } from '@/hooks/use-api';
 import { useTable } from '@/hooks/use-table';
 import { count, money } from '@/lib/format';
 import type { Category } from '@/lib/types';
-import { DashboardPage } from '../shared/Shell';
+import { DashboardPage, useAdminCounts } from '../shared/Shell';
 
 type Row = {
     _id: string;
@@ -27,6 +27,7 @@ type Row = {
 export function AdminListings() {
     const table = useTable<Row>('/api/admin/listings', { status: 'pending' });
     const { data } = useApi<{ data: Category[] }>('/api/categories');
+    const counts = useAdminCounts();
     const isPending = table.filters.status === 'pending';
     return (
         <DashboardPage
@@ -42,8 +43,8 @@ export function AdminListings() {
             <FilterBar
                 label="Listing status"
                 tabs={[
-                    { value: 'pending', label: 'Pending' },
-                    { value: 'active', label: 'Active' },
+                    { value: 'pending', label: 'Pending Approval', count: counts?.pendingListings },
+                    { value: 'active', label: 'Active', count: counts?.activeListings },
                     { value: 'featured', label: 'Featured' },
                     { value: 'sold', label: 'Sold' },
                     { value: 'rejected', label: 'Rejected' },
@@ -123,7 +124,7 @@ export function AdminListings() {
                         cell: (row) => (
                             <ButtonLink
                                 href={`/dashboard/admin/listings/${row._id}`}
-                                variant={row.status === 'pending' ? 'primary' : 'secondary'}
+                                variant={row.status === 'pending' ? 'primary' : 'soft'}
                                 size="sm"
                             >
                                 {row.status === 'pending' ? 'Inspect & Approve' : 'View'}

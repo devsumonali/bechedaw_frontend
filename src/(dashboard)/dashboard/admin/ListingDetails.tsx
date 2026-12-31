@@ -51,13 +51,14 @@ export function AdminListingDetails({ id }: { id: string }) {
         <DashboardPage
             title={isPending ? 'Listing Approval' : 'Listing Details'}
             trail={[['Admin', '/dashboard/admin'], list]}
+            reference={`#${listing._id.slice(0, 8).toUpperCase()}`}
             actions={
                 !listing.deletedAt && (
                     <>
                         {isPending && (
                             <>
                                 <Button
-                                    variant="danger-outline"
+                                    variant="soft-danger"
                                     onClick={() =>
                                         confirm({
                                             title: 'Reject this listing?',
@@ -120,7 +121,7 @@ export function AdminListingDetails({ id }: { id: string }) {
                         )}
                         {listing.status !== 'sold' && (
                             <Button
-                                variant="danger"
+                                variant="danger-outline"
                                 onClick={() =>
                                     confirm({
                                         title: 'Remove this listing?',
@@ -146,7 +147,7 @@ export function AdminListingDetails({ id }: { id: string }) {
         >
             <div className="grid items-start gap-lg xl:grid-cols-12">
                 <Panel className="xl:col-span-8">
-                    <div className="relative aspect-video overflow-hidden rounded-media bg-light-green-surface">
+                    <div className="relative aspect-16/10 overflow-hidden rounded-media bg-light-green-surface">
                         <Photo
                             src={images[active]}
                             alt={listing.title}

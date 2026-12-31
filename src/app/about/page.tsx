@@ -15,6 +15,9 @@ export default function AboutPage() {
             <section className="border-b border-border-subtle bg-gradient-to-br from-main-background via-light-green-surface to-soft-mint">
                 <div className="mx-auto grid max-w-container-max items-center gap-8 px-5 py-12 sm:py-16 lg:grid-cols-[1.15fr_.85fr] lg:gap-14 lg:px-xl lg:py-20">
                     <div>
+                        <span className="mb-md inline-block rounded-full border border-border-subtle bg-white-surface px-md py-1 font-label text-label-md">
+                            Our Story
+                        </span>
                         <h1 className="max-w-[42rem] font-headline text-headline-md-mobile text-primary-text sm:text-headline-lg-mobile lg:text-headline-lg">
                             Making Second-Hand Shopping Safe, Warm, and Effortless in Bangladesh.
                         </h1>
@@ -37,11 +40,11 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            <section className="bg-white-surface py-12 sm:py-16">
-                <div className="mx-auto grid max-w-[1100px] gap-4 px-5 md:grid-cols-2 lg:px-xl">
-                    <article className="rounded-card bg-soft-mint p-5 sm:p-7">
+            <section className="bg-white-surface py-12 sm:py-20">
+                <div className="mx-auto grid max-w-container-max gap-lg px-5 md:grid-cols-2 lg:px-xl">
+                    <article className="rounded-card border border-border-subtle bg-soft-mint p-5 sm:p-xl">
                         <span className="grid size-10 place-items-center rounded-xl bg-white text-primary">
-                            <Icon name="badge" className="size-5" />
+                            <Icon name="compass" className="size-5" />
                         </span>
                         <h2 className="mt-4 font-title text-title-md text-primary-text">Our Mission</h2>
                         <p className="mt-2 font-body text-body-md text-body-muted">
@@ -50,9 +53,9 @@ export default function AboutPage() {
                             and protected BDT payments.
                         </p>
                     </article>
-                    <article className="rounded-card bg-soft-peach p-5 sm:p-7">
+                    <article className="rounded-card border border-border-subtle bg-soft-peach p-5 sm:p-xl">
                         <span className="grid size-10 place-items-center rounded-xl bg-white text-warm-coral">
-                            <Icon name="sparkle" className="size-5" />
+                            <Icon name="sun" className="size-5" />
                         </span>
                         <h2 className="mt-4 font-title text-title-md text-primary-text">Our Vision</h2>
                         <p className="mt-2 font-body text-body-md text-body-muted">

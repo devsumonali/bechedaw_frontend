@@ -14,6 +14,7 @@ export function useTable<T>(endpoint: string, initial: Record<string, string> = 
     return {
         rows: data?.data,
         info: data?.pagination,
+        counts: data?.counts,
         error,
         loading,
         reload,

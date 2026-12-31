@@ -31,8 +31,8 @@ export function HomePage() {
                 listingCount={home?.stats.listingCount ?? 0}
             />
             <TrustIndicators />
-            <FeaturedListings listings={home?.featured} error={error} onRetry={reload} />
             <MarketplaceCategories categories={home?.categories ?? []} />
+            <FeaturedListings listings={home?.featured} error={error} onRetry={reload} />
             <SellerPromo />
             <BuyingSteps />
             <WhyBechedaw />

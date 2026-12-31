@@ -1,11 +1,21 @@
 import { FaStar } from 'react-icons/fa';
 import type { IconBaseProps, IconType } from 'react-icons';
 import {
+    LuBadgeCheck,
+    LuCompass,
+    LuGrid3X3,
+    LuInfo,
+    LuLayoutDashboard,
+    LuSparkles,
+    LuStore,
+    LuSun,
+    LuZoomIn,
+} from 'react-icons/lu';
+import {
     FiAlertCircle,
     FiArrowLeft,
     FiArrowRight,
     FiArrowUpRight,
-    FiAward,
     FiBarChart2,
     FiBell,
     FiCamera,
@@ -22,7 +32,9 @@ import {
     FiFileText,
     FiGrid,
     FiHeart,
+    FiLayers,
     FiList,
+    FiLoader,
     FiLock,
     FiLogOut,
     FiMail,
@@ -32,6 +44,7 @@ import {
     FiPackage,
     FiPhone,
     FiPlus,
+    FiPlusCircle,
     FiRefreshCw,
     FiSearch,
     FiSend,
@@ -42,13 +55,14 @@ import {
     FiStar,
     FiTag,
     FiTrash2,
+    FiTrendingUp,
     FiTruck,
     FiUpload,
+    FiUploadCloud,
     FiUser,
     FiUserCheck,
     FiUsers,
     FiX,
-    FiZap,
 } from 'react-icons/fi';
 
 const icons = {
@@ -58,7 +72,7 @@ const icons = {
     arrow: FiArrowRight,
     diagonal: FiArrowUpRight,
     shield: FiShield,
-    badge: FiAward,
+    badge: LuBadgeCheck,
     user: FiUserCheck,
     lock: FiLock,
     eye: FiEye,
@@ -68,7 +82,7 @@ const icons = {
     pin: FiMapPin,
     star: FiStar,
     bell: FiBell,
-    sparkle: FiZap,
+    sparkle: LuSparkles,
     camera: FiCamera,
     grid: FiGrid,
     list: FiList,
@@ -101,6 +115,18 @@ const icons = {
     truck: FiTruck,
     upload: FiUpload,
     person: FiUser,
+    layers: FiLayers,
+    progress: FiLoader,
+    'plus-circle': FiPlusCircle,
+    store: LuStore,
+    compass: LuCompass,
+    categories: LuGrid3X3,
+    dashboard: LuLayoutDashboard,
+    info: LuInfo,
+    sun: LuSun,
+    zoom: LuZoomIn,
+    trend: FiTrendingUp,
+    'upload-cloud': FiUploadCloud,
 } satisfies Record<string, IconType>;
 
 export type IconName = keyof typeof icons;

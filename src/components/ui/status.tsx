@@ -13,6 +13,7 @@ const statuses: Record<string, [string, Tone]> = {
     rejected: ['Rejected', 'danger'],
     sold: ['Sold', 'neutral'],
     confirmed: ['Confirmed', 'success'],
+    to_ship: ['To Ship', 'waiting'],
     shipped: ['Shipped', 'waiting'],
     delivered: ['Delivered', 'success'],
     cancelled: ['Cancelled', 'neutral'],
@@ -22,11 +23,14 @@ const statuses: Record<string, [string, Tone]> = {
     failed: ['Failed', 'danger'],
     banned: ['Banned', 'danger'],
     suspended: ['Suspended', 'danger'],
+    escrow: ['Escrow Paid', 'success'],
+    released: ['Released', 'success'],
     held: ['Payment held', 'waiting'],
     ready_for_payout: ['Ready to release', 'waiting'],
     settled: ['Settled', 'success'],
     requested: ['Refund requested', 'waiting'],
     hidden: ['Hidden', 'neutral'],
+    paused: ['Paused', 'neutral'],
 };
 
 export function StatusBadge({ status, label }: { status?: string | null; label?: string }) {

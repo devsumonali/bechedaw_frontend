@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { WishlistPage } from '@/(dashboard)/dashboard/shared/AccountPages';
+import { WishlistPage } from '@/(dashboard)/dashboard/shared/Wishlist';
 
 export const metadata: Metadata = { title: 'Wishlist' };
 

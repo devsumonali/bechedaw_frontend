@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { Icon } from '@/components/shared/icon';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { BlockSkeleton, EmptyState, ErrorState } from '@/components/ui/feedback';
 import { ImageUpload } from '@/components/ui/image-upload';
@@ -9,6 +10,7 @@ import { Panel } from '@/components/ui/panel';
 import { useAction } from '@/hooks/use-action';
 import { useApi } from '@/hooks/use-api';
 import { conditions } from '@/lib/format';
+import { locationGroups } from '@/lib/locations';
 import type { Category } from '@/lib/types';
 import { apiSend } from '@/services/api';
 import { DashboardPage } from '../shared/Shell';
@@ -25,10 +27,11 @@ type Listing = {
     status: string;
     rejectionReason?: string;
     isLocked?: boolean;
+    isPaused?: boolean;
 };
 
 const listPath = '/dashboard/seller/listings';
-const MAX_PHOTOS = 8;
+const MAX_PHOTOS = 6;
 
 export function ListingEditor({ id }: { id?: string }) {
     const listing = useApi<{ data: Listing }>(
@@ -40,8 +43,14 @@ export function ListingEditor({ id }: { id?: string }) {
     const current = listing.data?.data;
     return (
         <DashboardPage
-            title={id ? 'Edit Listing' : 'Add a Listing'}
-            trail={[['My Listings', listPath]]}
+            title={id ? 'Edit Listing' : 'Create New Listing'}
+            trail={id ? [['My Listings', listPath]] : []}
+            badge={current?.status === 'approved' && (current.isPaused ? 'Paused' : 'Active on Marketplace')}
+            action={
+                <ButtonLink href={listPath} variant="secondary">
+                    Cancel
+                </ButtonLink>
+            }
         >
             {error ? (
                 <ErrorState
@@ -62,63 +71,80 @@ export function ListingEditor({ id }: { id?: string }) {
                     A buyer has ordered this item, so its details cannot change.
                 </EmptyState>
             ) : (
-                <ListingForm listing={current} categories={categories.data!.data} />
+                <ListingForm
+                    listing={current}
+                    categories={categories.data!.data}
+                    onChange={listing.reload}
+                />
             )}
         </DashboardPage>
     );
 }
 
-function ListingForm({ listing, categories }: { listing?: Listing; categories: Category[] }) {
+function ListingForm({
+    listing,
+    categories,
+    onChange,
+}: {
+    listing?: Listing;
+    categories: Category[];
+    onChange: () => void;
+}) {
     const router = useRouter();
     const { busy, run } = useAction();
     const [images, setImages] = useState(listing?.images ?? []);
+    const path = `/api/seller/listings${listing ? `/${encodeURIComponent(listing._id)}` : ''}`;
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const form = Object.fromEntries(new FormData(event.currentTarget));
         const isSaved = await run(
             async () => {
                 if (!images.length) throw new Error('Add at least one photo.');
-                await apiSend(
-                    listing ? 'PUT' : 'POST',
-                    `/api/seller/listings${listing ? `/${encodeURIComponent(listing._id)}` : ''}`,
-                    { ...form, price: Number(form.price), images },
-                );
+                await apiSend(listing ? 'PUT' : 'POST', path, {
+                    ...form,
+                    price: Number(form.price),
+                    images,
+                });
             },
             listing ? 'Changes sent for review.' : 'Listing sent for review.',
         );
         if (isSaved) router.push(listPath);
     }
+    async function togglePause() {
+        const isPaused = !listing?.isPaused;
+        const isDone = await run(
+            () => apiSend('PATCH', `${path}/pause`, { isPaused }),
+            isPaused ? 'Listing paused. Buyers cannot see it now.' : 'Your listing is live again.',
+        );
+        if (isDone) onChange();
+    }
     const label = 'font-label text-label-lg';
+    const field = 'field mt-1.5 bg-main-background! font-normal';
+    const isKnownPlace =
+        !listing?.location ||
+        locationGroups.some((group) => group.options.some(([value]) => value === listing.location));
     return (
-        <form onSubmit={submit} className="grid max-w-4xl gap-lg">
-            <p className="rounded-card bg-soft-mint px-lg py-md text-body-md">
-                {listing
-                    ? 'An admin checks every change. Your listing is hidden from buyers until it is approved again.'
-                    : 'An admin checks every new listing before buyers can see it.'}
-            </p>
-            {listing?.status === 'rejected' && listing.rejectionReason && (
-                <p role="status" className="rounded-card bg-soft-coral px-lg py-md text-body-md">
-                    <strong>Why it was rejected:</strong> {listing.rejectionReason}
-                </p>
-            )}
+        <form onSubmit={submit} className="grid items-start gap-lg lg:grid-cols-12">
             <Panel
-                title="Photos"
-                description={`Add up to ${MAX_PHOTOS} clear photos. The first one is the cover.`}
+                title={listing ? 'Update Product Information' : 'Product Details'}
+                className="lg:col-span-7"
             >
-                <ImageUpload images={images} max={MAX_PHOTOS} onChange={setImages} />
-            </Panel>
-            <Panel title="Item Details">
+                {listing?.status === 'rejected' && listing.rejectionReason && (
+                    <p role="status" className="mb-md rounded-media bg-soft-coral p-4 text-body-md">
+                        <strong>Why it was rejected:</strong> {listing.rejectionReason}
+                    </p>
+                )}
                 <div className="grid gap-md sm:grid-cols-2">
                     <label className={`${label} sm:col-span-2`}>
-                        Title
+                        Product Title
                         <input
                             required
                             name="title"
                             minLength={5}
                             maxLength={120}
                             defaultValue={listing?.title}
-                            placeholder="Brand, model, and key detail"
-                            className="field mt-1.5 font-normal"
+                            placeholder="e.g., Apple MacBook Air M2 256GB Space Gray"
+                            className={field}
                         />
                     </label>
                     <label className={label}>
@@ -127,7 +153,7 @@ function ListingForm({ listing, categories }: { listing?: Listing; categories: C
                             required
                             name="categoryId"
                             defaultValue={listing?.categoryId ?? ''}
-                            className="field mt-1.5 font-normal"
+                            className={field}
                         >
                             <option value="" disabled>
                                 Choose a category
@@ -145,7 +171,7 @@ function ListingForm({ listing, categories }: { listing?: Listing; categories: C
                             required
                             name="condition"
                             defaultValue={listing?.condition ?? ''}
-                            className="field mt-1.5 font-normal"
+                            className={field}
                         >
                             <option value="" disabled>
                                 Choose a condition
@@ -158,7 +184,7 @@ function ListingForm({ listing, categories }: { listing?: Listing; categories: C
                         </select>
                     </label>
                     <label className={label}>
-                        Price (৳)
+                        Price (BDT ৳)
                         <input
                             required
                             name="price"
@@ -166,22 +192,34 @@ function ListingForm({ listing, categories }: { listing?: Listing; categories: C
                             min={10}
                             max={50_000_000}
                             step="0.01"
-                            inputMode="numeric"
+                            inputMode="decimal"
                             defaultValue={listing?.price}
-                            className="field mt-1.5 font-normal"
+                            placeholder="45000"
+                            className={field}
                         />
                     </label>
                     <label className={label}>
                         Location
-                        <input
+                        <select
                             required
                             name="location"
-                            minLength={2}
-                            maxLength={100}
-                            defaultValue={listing?.location}
-                            placeholder="Dhanmondi, Dhaka"
-                            className="field mt-1.5 font-normal"
-                        />
+                            defaultValue={listing?.location ?? ''}
+                            className={field}
+                        >
+                            <option value="" disabled>
+                                Choose a location
+                            </option>
+                            {!isKnownPlace && <option>{listing?.location}</option>}
+                            {locationGroups.map((group) => (
+                                <optgroup key={group.label} label={group.label}>
+                                    {group.options.map(([value, text]) => (
+                                        <option key={value} value={value}>
+                                            {text}
+                                        </option>
+                                    ))}
+                                </optgroup>
+                            ))}
+                        </select>
                     </label>
                     <label className={`${label} sm:col-span-2`}>
                         Description
@@ -189,22 +227,43 @@ function ListingForm({ listing, categories }: { listing?: Listing; categories: C
                             required
                             name="description"
                             minLength={20}
-                            maxLength={5000}
-                            rows={7}
+                            maxLength={4000}
+                            rows={6}
                             defaultValue={listing?.description}
-                            placeholder="Describe the age, any marks or faults, and what is included."
-                            className="field mt-1.5 font-normal"
+                            placeholder="Describe the item's age, battery health, included accessories, and reason for selling..."
+                            className={field}
                         />
                     </label>
                 </div>
             </Panel>
-            <div className="flex flex-wrap gap-3">
-                <Button type="submit" busy={busy}>
-                    {listing ? 'Save Changes' : 'Submit for Review'}
-                </Button>
-                <ButtonLink href={listPath} variant="secondary">
-                    Cancel
-                </ButtonLink>
+            <div className="grid gap-lg lg:col-span-5">
+                <Panel
+                    title={listing ? 'Current Photos' : 'Product Photos'}
+                    description={`Upload up to ${MAX_PHOTOS} clear photos in natural light.`}
+                >
+                    <ImageUpload images={images} max={MAX_PHOTOS} onChange={setImages} />
+                </Panel>
+                <div className="grid gap-md rounded-card border border-border-subtle bg-soft-mint p-lg">
+                    <p className="flex gap-3 text-body-md">
+                        <Icon name="shield" className="mt-0.5 size-5 shrink-0 text-primary" />
+                        {listing
+                            ? 'An admin checks every change. Buyers cannot see your listing until it is approved again.'
+                            : 'An admin reviews every new listing to keep Bechedaw safe and scam-free.'}
+                    </p>
+                    <Button type="submit" busy={busy} className="w-full">
+                        {listing ? 'Save Changes' : 'Submit for Approval'}
+                    </Button>
+                    {listing?.status === 'approved' && (
+                        <Button
+                            variant={listing.isPaused ? 'secondary' : 'soft-danger'}
+                            disabled={busy}
+                            onClick={() => void togglePause()}
+                            className="w-full"
+                        >
+                            {listing.isPaused ? 'Resume Listing' : 'Pause Listing'}
+                        </Button>
+                    )}
+                </div>
             </div>
         </form>
     );

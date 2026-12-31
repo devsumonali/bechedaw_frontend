@@ -8,12 +8,13 @@ import { DataTable } from '@/components/ui/table';
 import { useTable } from '@/hooks/use-table';
 import { count, money, orderNumber, shortDate } from '@/lib/format';
 import type { Order } from '@/lib/types';
-import { DashboardPage } from '../shared/Shell';
+import { DashboardPage, useAdminCounts } from '../shared/Shell';
 import { DateRange } from './DateRange';
 
 export function AdminOrders({ showRefunds = false }: { showRefunds?: boolean }) {
     const table = useTable<Order>('/api/admin/orders', showRefunds ? { refund: 'requested' } : {});
     const { filters } = table;
+    const counts = useAdminCounts();
     return (
         <DashboardPage
             title="Manage Orders"
@@ -27,7 +28,7 @@ export function AdminOrders({ showRefunds = false }: { showRefunds?: boolean }) 
                 label="Order status"
                 tabs={[
                     { value: '', label: 'All' },
-                    { value: 'refund', label: 'Refund Requests' },
+                    { value: 'refund', label: 'Refund Requests', count: counts?.refundRequests },
                     { value: 'pending', label: 'Pending' },
                     { value: 'confirmed', label: 'Confirmed' },
                     { value: 'shipped', label: 'Shipped' },
@@ -110,7 +111,7 @@ export function AdminOrders({ showRefunds = false }: { showRefunds?: boolean }) 
                         cell: (order) => (
                             <ButtonLink
                                 href={`/dashboard/admin/orders/${order._id}`}
-                                variant="secondary"
+                                variant="soft"
                                 size="sm"
                                 aria-label={`Manage order ${orderNumber(order._id)}`}
                             >

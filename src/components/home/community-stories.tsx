@@ -26,7 +26,7 @@ export function CommunityStories({ stories }: { stories: CommunityStory[] }) {
                 <div className="grid gap-lg md:grid-cols-3">
                     {stories.map((story, index) => (
                         <Reveal key={story._id} delay={index * 0.06}>
-                            <figure className="flex h-full flex-col justify-between gap-lg rounded-card border border-border-subtle bg-main-background p-lg">
+                            <figure className="flex h-full flex-col justify-between gap-lg rounded-card border border-border-subtle bg-linear-to-b from-main-background to-white-surface p-lg shadow-[0_8px_30px_rgba(41,60,53,0.04)] lg:p-xl">
                                 <div>
                                     <Stars rating={story.rating} />
                                     <blockquote className="mt-md line-clamp-6 text-body-md text-primary-text">
@@ -35,7 +35,7 @@ export function CommunityStories({ stories }: { stories: CommunityStory[] }) {
                                 </div>
                                 <figcaption className="flex items-center gap-sm border-t border-border-subtle pt-md">
                                     <Avatar name={story.name} />
-                                    <span className="min-w-0">
+                                    <span className="min-w-0 flex-1">
                                         <strong className="block font-title text-title-md">
                                             {story.name}
                                         </strong>
@@ -44,6 +44,9 @@ export function CommunityStories({ stories }: { stories: CommunityStory[] }) {
                                                 Bought {story.listingTitle}
                                             </span>
                                         )}
+                                    </span>
+                                    <span className="shrink-0 rounded-full bg-soft-mint px-3 py-1 text-label-sm">
+                                        Buyer
                                     </span>
                                 </figcaption>
                             </figure>

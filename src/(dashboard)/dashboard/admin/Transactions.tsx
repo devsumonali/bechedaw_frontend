@@ -32,9 +32,15 @@ export function AdminTransactions() {
             }
         >
             <div className="mb-lg grid gap-md md:grid-cols-3">
-                <StatTile label="Paid by buyers" value={revenue && money(revenue.total)} note="Refunds not included" icon="card" />
-                <StatTile label="Platform revenue" value={revenue && money(revenue.platformFees)} note="3% of paid orders" icon="chart" isCoral />
-                <StatTile label="Refunded" value={revenue && money(revenue.refunded)} note="Returned to buyers" icon="refresh" />
+                <StatTile label="Paid by Buyers" value={revenue && money(revenue.total)} icon="card">
+                    Without refunds
+                </StatTile>
+                <StatTile label="Platform Revenue" value={revenue && money(revenue.platformFees)} icon="chart" isPeach>
+                    3% of paid orders
+                </StatTile>
+                <StatTile label="Refunded" value={revenue && money(revenue.refunded)} icon="refresh">
+                    Returned to buyers
+                </StatTile>
             </div>
             <FilterBar
                 label="Payment status"

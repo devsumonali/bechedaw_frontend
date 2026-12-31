@@ -5,25 +5,28 @@ import { Icon } from '@/components/shared/icon';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { ConfirmDialog, type Confirmation } from '@/components/ui/dialog';
 import { FilterBar } from '@/components/ui/filters';
-import { Photo } from '@/components/ui/media';
 import { Pagination } from '@/components/ui/pagination';
 import { StatusBadge } from '@/components/ui/status';
 import { DataTable } from '@/components/ui/table';
 import { useAction } from '@/hooks/use-action';
 import { useTable } from '@/hooks/use-table';
-import { count, money, shortDate } from '@/lib/format';
+import { conditionLabel, count, money, shortDate } from '@/lib/format';
 import { apiSend } from '@/services/api';
+import { ProductCell } from '../shared/ProductCell';
 import { DashboardPage } from '../shared/Shell';
 
 type SellerListing = {
     _id: string;
     title: string;
     price: number;
+    category: string;
+    condition: string;
     status: string;
     views: number;
     image?: string;
     isFeatured?: boolean;
     isHidden?: boolean;
+    isPaused?: boolean;
     rejectionReason?: string;
     createdAt: string;
 };
@@ -31,7 +34,7 @@ type SellerListing = {
 const add = (
     <ButtonLink href="/dashboard/seller/listings/create">
         <Icon name="plus" className="size-4" />
-        Add Listing
+        Create Listing
     </ButtonLink>
 );
 
@@ -56,19 +59,21 @@ export function SellerListings() {
             },
         });
     return (
-        <DashboardPage title="My Listings" actions={add}>
+        <DashboardPage title="My Listings" action={add}>
             <FilterBar
                 label="Listing status"
                 tabs={[
-                    { value: '', label: 'All' },
-                    { value: 'approved', label: 'Active' },
-                    { value: 'pending', label: 'Pending' },
-                    { value: 'sold', label: 'Sold' },
-                    { value: 'rejected', label: 'Rejected' },
+                    { value: '', label: 'All', count: table.counts?.total },
+                    { value: 'approved', label: 'Active', count: table.counts?.active },
+                    { value: 'pending', label: 'Pending', count: table.counts?.pending },
+                    { value: 'sold', label: 'Sold', count: table.counts?.sold },
+                    ...(table.counts?.rejected
+                        ? [{ value: 'rejected', label: 'Rejected', count: table.counts.rejected }]
+                        : []),
                 ]}
                 active={table.filters.status ?? ''}
                 onTab={(status) => table.filter({ status })}
-                search="Search your listings"
+                search="Search listings..."
                 onSearch={(q) => table.filter({ q })}
             />
             <DataTable
@@ -87,33 +92,45 @@ export function SellerListings() {
                 }}
                 columns={[
                     {
-                        header: 'Item',
+                        header: 'Product',
                         primary: true,
                         cell: (listing) => (
-                            <span className="flex items-center gap-3">
-                                <span className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-soft-mint">
-                                    <Photo src={listing.image} alt="" sizes="48px" />
-                                </span>
-                                <span className="min-w-0">
-                                    <span className="line-clamp-1 font-semibold">{listing.title}</span>
-                                    {listing.status === 'rejected' && listing.rejectionReason && (
-                                        <span className="line-clamp-2 text-label-md font-normal text-danger">
-                                            {listing.rejectionReason}
-                                        </span>
-                                    )}
-                                </span>
-                            </span>
+                            <ProductCell image={listing.image} title={listing.title}>
+                                {listing.category} • {conditionLabel(listing.condition)}
+                                {listing.status === 'rejected' && listing.rejectionReason && (
+                                    <span className="line-clamp-2 text-danger">
+                                        {listing.rejectionReason}
+                                    </span>
+                                )}
+                            </ProductCell>
                         ),
                     },
-                    { header: 'Price', numeric: true, cell: (listing) => money(listing.price) },
-                    { header: 'Views', numeric: true, cell: (listing) => count(listing.views) },
+                    {
+                        header: 'Price',
+                        cell: (listing) => (
+                            <strong className="whitespace-nowrap font-semibold tabular-nums">
+                                {money(listing.price)}
+                            </strong>
+                        ),
+                    },
                     {
                         header: 'Status',
                         cell: (listing) => (
-                            <span className="inline-flex flex-wrap gap-1.5">
-                                <StatusBadge
-                                    status={listing.status === 'approved' ? 'active' : listing.status}
-                                />
+                            <span className="inline-flex flex-wrap gap-1.5 @max-4xl:justify-end">
+                                {listing.isPaused && listing.status === 'approved' ? (
+                                    <StatusBadge status="paused" />
+                                ) : (
+                                    <StatusBadge
+                                        status={
+                                            listing.status === 'approved' ? 'active' : listing.status
+                                        }
+                                        label={
+                                            listing.status === 'pending'
+                                                ? 'Pending Approval'
+                                                : undefined
+                                        }
+                                    />
+                                )}
                                 {listing.isFeatured && (
                                     <StatusBadge status="active" label="Featured" />
                                 )}
@@ -121,31 +138,45 @@ export function SellerListings() {
                             </span>
                         ),
                     },
-                    { header: 'Added', cell: (listing) => shortDate(listing.createdAt) },
+                    {
+                        header: 'Views',
+                        cell: (listing) => (
+                            <span className="tabular-nums text-body-muted">
+                                {count(listing.views)}
+                            </span>
+                        ),
+                    },
+                    {
+                        header: 'Date',
+                        cell: (listing) => (
+                            <span className="text-label-md font-normal text-body-muted">
+                                {shortDate(listing.createdAt)}
+                            </span>
+                        ),
+                    },
                     {
                         header: 'Actions',
                         isAction: true,
-                        cell: (listing) =>
-                            listing.status !== 'sold' && (
-                                <span className="inline-flex gap-2">
-                                    <ButtonLink
-                                        href={`/dashboard/seller/listings/${listing._id}/edit`}
-                                        variant="secondary"
-                                        size="sm"
-                                        aria-label={`Edit ${listing.title}`}
-                                    >
-                                        Edit
-                                    </ButtonLink>
-                                    <Button
-                                        variant="danger-outline"
-                                        size="sm"
-                                        aria-label={`Delete ${listing.title}`}
-                                        onClick={() => remove(listing)}
-                                    >
-                                        Delete
-                                    </Button>
-                                </span>
-                            ),
+                        cell: (listing) => (
+                            <span className="inline-flex gap-1.5">
+                                <ButtonLink
+                                    href={`/dashboard/seller/listings/${listing._id}/edit`}
+                                    variant="soft"
+                                    size="sm"
+                                    aria-label={`Edit ${listing.title}`}
+                                >
+                                    Edit
+                                </ButtonLink>
+                                <Button
+                                    variant="soft-danger"
+                                    size="sm"
+                                    aria-label={`Delete ${listing.title}`}
+                                    onClick={() => remove(listing)}
+                                >
+                                    Delete
+                                </Button>
+                            </span>
+                        ),
                     },
                 ]}
             />

@@ -1,101 +1,70 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import { ListingCard } from '@/components/listings/ListingCard';
+import { useState } from 'react';
+import { ListingResults, LocationOptions } from '@/components/listings/ListingResults';
 import { Icon } from '@/components/shared/icon';
 import { Button } from '@/components/ui/button';
-import { EmptyState, ErrorState, ListingGridSkeleton } from '@/components/ui/feedback';
+import { FilterSelect } from '@/components/ui/filters';
 import { PageIntro } from '@/components/ui/page-intro';
-import { Pagination } from '@/components/ui/pagination';
 import { useApi } from '@/hooks/use-api';
+import { listingSorts, readForm, useListingSearch } from '@/hooks/use-listing-search';
 import { conditions, count } from '@/lib/format';
-import type { Category, ListingCardData, Page } from '@/lib/types';
+import type { Category } from '@/lib/types';
 
-const PAGE_SIZE = 12;
-const sorts = [
-    ['newest', 'Newest listed'],
-    ['featured', 'Featured first'],
-    ['popular', 'Most viewed'],
-    ['price-low', 'Price: low to high'],
-    ['price-high', 'Price: high to low'],
-];
-const filterNames = ['q', 'category', 'condition', 'minPrice', 'maxPrice', 'location'] as const;
+const heading = 'float-left mb-2 w-full font-label text-label-lg';
 
-/** The address bar holds every filter, so a search can be shared, refreshed, and undone with Back. */
 export function BrowseListings() {
-    const router = useRouter();
-    const params = useSearchParams();
+    const search = useListingSearch('/explore');
+    const { value, update, info, range } = search;
     const [isList, setList] = useState(false);
     const [isFilterOpen, setFilterOpen] = useState(false);
-    const value = (name: string) => params.get(name) ?? '';
-    const sort = value('sort') || 'newest';
-    const page = Math.max(1, Number(value('page')) || 1);
-    const chosenConditions = value('condition').split(',').filter(Boolean);
-
-    const query = new URLSearchParams({ sort, page: String(page), limit: String(PAGE_SIZE) });
-    for (const name of filterNames) if (value(name)) query.set(name, value(name));
-    const { data, error, loading, reload } = useApi<Page<ListingCardData>>(
-        `/api/listings?${query}`,
-    );
     const { data: categoryData } = useApi<{ data: Category[] }>('/api/categories');
     const categories = categoryData?.data ?? [];
+    const chosenConditions = value('condition').split(',').filter(Boolean);
     const activeCategory = categories.find(
         (item) =>
             item._id === value('category') ||
             item.name.toLowerCase() === value('category').toLowerCase(),
     );
-    const listings = data?.data;
-    const info = data?.pagination;
-    const activeFilters = filterNames.filter((name) => value(name)).length;
-
-    function update(changes: Record<string, string>) {
-        const next = new URLSearchParams(params);
-        next.delete('page');
-        for (const [name, text] of Object.entries(changes))
-            if (text) next.set(name, text);
-            else next.delete(name);
-        router.push(`/explore${next.size ? `?${next}` : ''}`, { scroll: 'page' in changes });
-    }
-    const readForm = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        return Object.fromEntries(
-            [...new FormData(event.currentTarget)].map(([name, text]) => [name, String(text).trim()]),
-        );
-    };
-
-    const grid = isList ? 'grid-cols-1' : 'sm:grid-cols-2 xl:grid-cols-3';
+    const store = value('seller') ? search.listings?.[0]?.sellerName : '';
     return (
         <main className="min-h-screen bg-main-background pb-3xl">
             <PageIntro
-                title={activeCategory ? activeCategory.name : 'Discover Your Next Great Find'}
-                trail={activeCategory ? [['Browse Listings', '/explore']] : []}
+                title={
+                    value('seller')
+                        ? `Items from ${store || 'This Seller'}`
+                        : (activeCategory?.name ?? 'Discover Your Next Great Find')
+                }
+                trail={
+                    activeCategory || value('seller') ? [['Browse Listings', '/explore']] : []
+                }
                 description={
                     activeCategory?.description ||
                     'Browse reviewed pre-owned listings across Bangladesh.'
                 }
-            >
-                <form
-                    key={value('q')}
-                    role="search"
-                    onSubmit={(event) => update(readForm(event))}
-                    className="mt-lg flex max-w-3xl items-center gap-2 rounded-btn border border-border-subtle bg-white-surface p-1.5 pl-5 focus-within:border-primary"
-                >
-                    <Icon name="search" className="size-4 shrink-0 text-primary" />
-                    <input
-                        name="q"
-                        type="search"
-                        defaultValue={value('q')}
-                        aria-label="Search listings"
-                        placeholder="Search phones, desks, bikes…"
-                        className="h-11 min-w-0 flex-1 bg-transparent text-body-md outline-none placeholder:text-body-muted"
-                    />
-                    <Button type="submit">Search</Button>
-                </form>
-            </PageIntro>
+                aside={
+                    <form
+                        key={value('q')}
+                        role="search"
+                        onSubmit={(event) => update(readForm(event))}
+                        className="flex items-center gap-2 rounded-btn border border-border-subtle bg-white-surface p-1 pl-5 shadow-[0_8px_30px_rgba(41,60,53,0.05)]"
+                    >
+                        <Icon name="search" className="size-4 shrink-0 text-body-muted" />
+                        <input
+                            name="q"
+                            type="search"
+                            defaultValue={value('q')}
+                            aria-label="Search listings"
+                            placeholder="Search phones, desks, bikes…"
+                            className="h-10 min-w-0 flex-1 bg-transparent text-body-md outline-none placeholder:text-body-muted"
+                        />
+                        <Button type="submit">Search</Button>
+                    </form>
+                }
+            />
 
-            <div className="mx-auto grid max-w-container-max items-start gap-lg px-lg py-xl lg:grid-cols-[280px_1fr] lg:px-xl">
-                <div className="lg:sticky lg:top-24">
+            <div className="mx-auto grid max-w-container-max items-start gap-xl px-lg py-xl lg:grid-cols-[284px_1fr] lg:px-xl lg:py-2xl">
+                <div className="min-w-0">
                     <Button
                         variant="secondary"
                         className="w-full lg:hidden"
@@ -104,58 +73,61 @@ export function BrowseListings() {
                     >
                         <Icon name="sliders" className="size-4" />
                         {isFilterOpen ? 'Hide Filters' : 'Show Filters'}
-                        {activeFilters > 0 && ` (${activeFilters})`}
+                        {search.activeFilters > 0 && ` (${search.activeFilters})`}
                     </Button>
                     <aside
                         aria-label="Filters"
-                        className={`mt-md rounded-card border border-border-subtle bg-white-surface p-lg lg:mt-0 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto ${isFilterOpen ? '' : 'hidden'}`}
+                        className={`mt-md divide-y divide-border-subtle rounded-card border border-border-subtle bg-white-surface p-lg shadow-[0_8px_30px_rgba(41,60,53,0.04)] *:py-md lg:mt-0 lg:block ${isFilterOpen ? '' : 'hidden'}`}
                     >
-                        <div className="flex items-center justify-between">
-                            <h2 className="font-title text-title-lg">Filters</h2>
-                            {activeFilters > 0 && (
+                        <div className="flex min-h-9 items-center justify-between pt-0!">
+                            <h2 className="flex items-center gap-2 font-title text-title-md">
+                                <Icon name="sliders" className="size-4 text-primary" />
+                                Filters
+                            </h2>
+                            {search.activeFilters > 0 && (
                                 <button
                                     type="button"
-                                    onClick={() => router.push('/explore', { scroll: false })}
-                                    className="font-label text-label-lg text-primary hover:underline"
+                                    onClick={search.clear}
+                                    className="rounded-btn bg-soft-mint px-3 py-1.5 font-label text-label-md transition-colors hover:bg-primary hover:text-white"
                                 >
                                     Clear all
                                 </button>
                             )}
                         </div>
-                        <h3 className="mt-md font-title text-title-md">Category</h3>
-                        <ul className="mt-2 space-y-0.5">
-                            {[{ _id: '', name: 'All categories', count: -1 }, ...categories].map(
-                                (item) => {
-                                    const isActive = (activeCategory?._id ?? '') === item._id;
-                                    return (
-                                        <li key={item._id}>
-                                            <button
-                                                type="button"
-                                                aria-pressed={isActive}
-                                                onClick={() => update({ category: item._id })}
-                                                className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-body-md transition-colors ${isActive ? 'bg-soft-mint font-semibold text-primary-hover' : 'hover:bg-light-green-surface'}`}
-                                            >
-                                                {item.name}
-                                                {item.count >= 0 && (
-                                                    <span className="text-label-md tabular-nums text-body-muted">
-                                                        {count(item.count)}
-                                                    </span>
-                                                )}
-                                            </button>
-                                        </li>
-                                    );
-                                },
-                            )}
-                        </ul>
-                        <fieldset className="mt-md border-t border-border-subtle pt-md">
-                            <legend className="float-left mb-2 w-full font-title text-title-md">
-                                Condition
-                            </legend>
-                            <div className="clear-both space-y-1">
+                        <fieldset>
+                            <legend className={heading}>Category</legend>
+                            <div className="clear-both">
+                                {[{ _id: '', name: 'All categories', count: -1 }, ...categories].map(
+                                    (item) => (
+                                        <label
+                                            key={item._id}
+                                            className="flex cursor-pointer items-center gap-2.5 py-1 text-body-md hover:text-primary"
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="category"
+                                                checked={(activeCategory?._id ?? '') === item._id}
+                                                onChange={() => update({ category: item._id })}
+                                                className="size-4 shrink-0 accent-primary"
+                                            />
+                                            <span className="min-w-0 flex-1">{item.name}</span>
+                                            {item.count >= 0 && (
+                                                <span className="text-label-md tabular-nums text-body-muted">
+                                                    {count(item.count)}
+                                                </span>
+                                            )}
+                                        </label>
+                                    ),
+                                )}
+                            </div>
+                        </fieldset>
+                        <fieldset>
+                            <legend className={heading}>Condition</legend>
+                            <div className="clear-both">
                                 {conditions.map((condition) => (
                                     <label
                                         key={condition.value}
-                                        className="flex cursor-pointer items-center gap-2.5 py-1 text-body-md"
+                                        className="flex cursor-pointer items-center gap-2.5 py-1 text-body-md hover:text-primary"
                                     >
                                         <input
                                             type="checkbox"
@@ -183,41 +155,37 @@ export function BrowseListings() {
                                 update(readForm(event));
                                 setFilterOpen(false);
                             }}
-                            className="mt-md border-t border-border-subtle pt-md"
+                            className="pb-0!"
                         >
                             <fieldset>
-                                <legend className="font-title text-title-md">Price range (৳)</legend>
-                                <div className="mt-2 grid grid-cols-2 gap-2">
-                                    <input
-                                        name="minPrice"
-                                        type="number"
-                                        min={0}
-                                        inputMode="numeric"
-                                        defaultValue={value('minPrice')}
-                                        aria-label="Minimum price"
-                                        placeholder="Min"
-                                        className="field"
-                                    />
-                                    <input
-                                        name="maxPrice"
-                                        type="number"
-                                        min={0}
-                                        inputMode="numeric"
-                                        defaultValue={value('maxPrice')}
-                                        aria-label="Maximum price"
-                                        placeholder="Max"
-                                        className="field"
-                                    />
+                                <legend className={heading}>Price Range (৳)</legend>
+                                <div className="clear-both grid grid-cols-2 gap-2">
+                                    {(['minPrice', 'maxPrice'] as const).map((name) => (
+                                        <input
+                                            key={name}
+                                            name={name}
+                                            type="number"
+                                            min={0}
+                                            inputMode="numeric"
+                                            defaultValue={value(name)}
+                                            aria-label={
+                                                name === 'minPrice' ? 'Minimum price' : 'Maximum price'
+                                            }
+                                            placeholder={name === 'minPrice' ? 'Min' : 'Max'}
+                                            className="field"
+                                        />
+                                    ))}
                                 </div>
                             </fieldset>
-                            <label className="mt-md block font-title text-title-md">
+                            <label className="mt-md block font-label text-label-lg">
                                 Location
-                                <input
+                                <select
                                     name="location"
                                     defaultValue={value('location')}
-                                    placeholder="City or area"
-                                    className="field mt-2 font-body font-normal"
-                                />
+                                    className="field mt-2 font-normal"
+                                >
+                                    <LocationOptions current={value('location')} />
+                                </select>
                             </label>
                             <Button type="submit" className="mt-md w-full">
                                 Apply Filters
@@ -227,42 +195,31 @@ export function BrowseListings() {
                 </div>
 
                 <section aria-label="Results" className="min-w-0">
-                    <div className="mb-lg flex flex-wrap items-center justify-between gap-3">
-                        <p aria-live="polite" className="text-body-md text-body-muted">
-                            {info ? (
-                                info.total ? (
-                                    <>
-                                        Showing{' '}
-                                        <strong className="text-primary-text">
-                                            {(info.page - 1) * PAGE_SIZE + 1}–
-                                            {Math.min(info.page * PAGE_SIZE, info.total)}
-                                        </strong>{' '}
-                                        of{' '}
-                                        <strong className="text-primary-text">
-                                            {count(info.total)}
-                                        </strong>{' '}
-                                        {info.total === 1 ? 'listing' : 'listings'}
-                                    </>
-                                ) : (
-                                    'No listings found'
-                                )
-                            ) : (
+                    <div className="mb-lg flex flex-wrap items-center justify-between gap-3 rounded-card border border-border-subtle bg-white-surface p-md sm:pl-lg">
+                        <p aria-live="polite" className="text-label-lg font-normal text-body-muted">
+                            {!info || !range ? (
                                 'Finding listings…'
+                            ) : info.total ? (
+                                <>
+                                    Showing{' '}
+                                    <strong className="text-primary-text">
+                                        {range[0]}–{range[1]}
+                                    </strong>{' '}
+                                    of{' '}
+                                    <strong className="text-primary-text">{count(info.total)}</strong>{' '}
+                                    reviewed {info.total === 1 ? 'listing' : 'listings'}
+                                </>
+                            ) : (
+                                'No listings found'
                             )}
                         </p>
                         <div className="flex items-center gap-2">
-                            <select
-                                aria-label="Sort listings"
-                                value={sort}
-                                onChange={(event) => update({ sort: event.target.value })}
-                                className="h-11 rounded-btn border border-border-subtle bg-white-surface px-4 font-label text-label-lg"
-                            >
-                                {sorts.map(([id, label]) => (
-                                    <option key={id} value={id}>
-                                        {label}
-                                    </option>
-                                ))}
-                            </select>
+                            <FilterSelect
+                                label="Sort listings"
+                                value={search.sort}
+                                options={listingSorts}
+                                onChange={(sort) => update({ sort })}
+                            />
                             {(['grid', 'list'] as const).map((view) => {
                                 const isActive = isList === (view === 'list');
                                 return (
@@ -272,7 +229,7 @@ export function BrowseListings() {
                                         aria-label={view === 'grid' ? 'Grid view' : 'List view'}
                                         aria-pressed={isActive}
                                         onClick={() => setList(view === 'list')}
-                                        className={`hidden size-11 place-items-center rounded-full border transition-colors sm:grid ${isActive ? 'border-primary bg-primary text-white' : 'border-border-subtle bg-white-surface hover:border-primary'}`}
+                                        className={`hidden size-11 place-items-center rounded-full border transition-colors sm:grid ${isActive ? 'border-primary bg-primary text-white' : 'border-border-subtle bg-main-background hover:border-primary'}`}
                                     >
                                         <Icon name={view} className="size-4" />
                                     </button>
@@ -280,34 +237,10 @@ export function BrowseListings() {
                             })}
                         </div>
                     </div>
-                    {error ? (
-                        <ErrorState message={error} onRetry={reload} />
-                    ) : !listings ? (
-                        <ListingGridSkeleton count={6} className={grid} />
-                    ) : listings.length ? (
-                        <div
-                            aria-busy={loading}
-                            className={`grid gap-lg transition-opacity ${grid} ${loading ? 'opacity-55' : ''}`}
-                        >
-                            {listings.map((listing) => (
-                                <ListingCard key={listing._id} listing={listing} isWide={isList} />
-                            ))}
-                        </div>
-                    ) : (
-                        <EmptyState
-                            title="No matching listings"
-                            action={
-                                <Button variant="secondary" onClick={() => router.push('/explore')}>
-                                    Clear Search and Filters
-                                </Button>
-                            }
-                        >
-                            Try a different word, a wider price range, or another area.
-                        </EmptyState>
-                    )}
-                    <Pagination
-                        info={info}
-                        onChange={(next) => update({ page: next > 1 ? String(next) : '' })}
+                    <ListingResults
+                        search={search}
+                        isList={isList}
+                        columns="sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-4"
                     />
                 </section>
             </div>

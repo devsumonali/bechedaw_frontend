@@ -9,7 +9,16 @@ import { conditionLabel, money } from '@/lib/format';
 import type { ListingCardData } from '@/lib/types';
 import { useSession } from '@/providers/session';
 
-export function SaveButton({ listingId, title }: { listingId: string; title: string }) {
+export function SaveButton({
+    listingId,
+    title,
+    isWide = false,
+}: {
+    listingId: string;
+    title: string;
+    /** Shows the word beside the heart. */
+    isWide?: boolean;
+}) {
     const router = useRouter();
     const { user, saved, toggleSaved } = useSession();
     const isSaved = saved.includes(listingId);
@@ -24,9 +33,18 @@ export function SaveButton({ listingId, title }: { listingId: string; title: str
                 if (user) void toggleSaved(listingId);
                 else router.push(`/login?next=${encodeURIComponent(`/listings/${listingId}`)}`);
             }}
-            className={`grid size-10 place-items-center rounded-full border border-border-subtle bg-white-surface/95 shadow-sm transition-colors hover:text-primary ${isSaved ? 'text-primary' : 'text-primary-text'}`}
+            className={
+                isWide
+                    ? buttonClass({ variant: 'secondary', size: 'lg' })
+                    : `grid size-10 place-items-center rounded-full border border-border-subtle bg-white-surface/95 shadow-sm transition-colors hover:text-primary ${isSaved ? 'text-primary' : 'text-primary-text'}`
+            }
         >
-            <Icon name="heart" className="size-4" fill={isSaved ? 'currentColor' : 'none'} />
+            <Icon
+                name="heart"
+                className={`size-4 ${isSaved ? 'text-primary' : ''}`}
+                fill={isSaved ? 'currentColor' : 'none'}
+            />
+            {isWide && (isSaved ? 'Saved' : 'Save')}
         </button>
     );
 }
@@ -55,7 +73,7 @@ export function ListingCard({
                 />
                 {(isSold || listing.isFeatured) && (
                     <span
-                        className={`absolute left-sm top-sm rounded-full px-sm py-xs font-label text-label-sm font-semibold text-primary-text ${isSold ? 'bg-white-surface' : 'bg-warm-coral'}`}
+                        className={`absolute left-sm top-sm rounded-full px-sm py-xs font-label text-label-sm font-semibold text-primary-text ${isSold ? 'bg-white-surface' : 'bg-soft-peach'}`}
                     >
                         {isSold ? 'Sold' : 'Featured'}
                     </span>
@@ -66,7 +84,7 @@ export function ListingCard({
             </div>
             <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex items-center justify-between gap-xs">
-                    <span className="rounded-full bg-light-green-surface px-sm py-xs font-label text-label-sm text-primary-text">
+                    <span className="rounded-full bg-soft-mint px-sm py-xs font-label text-label-sm text-primary-text">
                         {conditionLabel(listing.condition)}
                     </span>
                     <span className="truncate font-label text-label-sm text-body-muted">

@@ -43,6 +43,22 @@ export const requestPasswordReset = (email: string) =>
 export const resetPassword = (newPassword: string, token: string) =>
     apiSend('POST', '/api/auth/reset-password', { newPassword, token });
 
+/** Signs out every other device as well. */
+export async function updatePassword(currentPassword: string, newPassword: string) {
+    try {
+        await apiSend('POST', '/api/auth/change-password', {
+            currentPassword,
+            newPassword,
+            revokeOtherSessions: true,
+        });
+    } catch (error) {
+        if (error instanceof Error && /credential account/i.test(error.message))
+            throw new Error('This account signs in with Google, so it has no password to change.');
+        throw error;
+    }
+    clearToken();
+}
+
 export async function signOut() {
     await apiSend('POST', '/api/auth/sign-out', {});
     clearToken();

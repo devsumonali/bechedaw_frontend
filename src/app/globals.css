@@ -12,6 +12,10 @@
   button {
     @apply cursor-pointer;
   }
+  /* Lets cards in a grid shrink to the screen. By default wide content pushes them past its edge. */
+  :where(.grid) > * {
+    min-width: 0;
+  }
 }
 
 @theme inline {
@@ -97,6 +101,14 @@
   --spacing-3xl: 64px;
   --spacing-section: 96px;
   --spacing-container-max: 1300px;
+  /* The spacing names above also exist as Tailwind widths. Without these, max-w-md would be 16px. */
+  --max-width-xs: 20rem;
+  --max-width-sm: 24rem;
+  --max-width-md: 28rem;
+  --max-width-lg: 32rem;
+  --max-width-xl: 36rem;
+  --max-width-2xl: 42rem;
+  --max-width-3xl: 48rem;
   --transition-duration-state-change: 150ms;
   --transition-duration-card-hover: 220ms;
   --transition-duration-surface-enter: 280ms;
@@ -121,9 +133,21 @@
 html { scroll-behavior: smooth; }
 body { min-height: 100vh; margin: 0; background: #fff9f1; color: #293c35; font-family: "Inter", sans-serif; }
 
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+/* Text boxes show the cursor when they are active, so only other controls need an outline. */
+:where(a, button, select, summary, [tabindex], input:is([type='checkbox'], [type='radio'], [type='file'])):focus-visible {
   outline: 2px solid #16856b;
   outline-offset: 2px;
+}
+
+/* Browsers draw the arrow against the edge of a rounded select, so the site draws its own. */
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6660' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  background-size: 1rem;
+  padding-right: 2.5rem;
+  text-overflow: ellipsis;
 }
 
 @utility field {
@@ -131,15 +155,13 @@ body { min-height: 100vh; margin: 0; background: #fff9f1; color: #293c35; font-f
   width: 100%;
   border-radius: var(--radius-input, 16px);
   border: 1px solid #d1d3cc;
-  background: #ffffff;
+  background-color: #fff9f1;
   padding-inline: 1rem;
   font-size: 15px;
   color: #293c35;
-  outline: none;
-  transition: border-color 150ms, box-shadow 150ms;
+  &:is(input:not([type='file']), textarea) { outline: none; }
   &::placeholder { color: #77847d; }
-  &:focus { border-color: #16856b; box-shadow: 0 0 0 3px rgb(22 133 107 / 0.14); }
-  &:disabled { background: #f3f8f3; cursor: not-allowed; }
+  &:disabled { background-color: #f3f8f3; cursor: not-allowed; }
   &:is(textarea) { height: auto; padding-block: 0.75rem; line-height: 1.5; }
 }
 

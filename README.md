@@ -36,7 +36,7 @@ Run `npm run seed` in the backend to create these accounts with sample data.
 
 **Sellers**
 
-- Listings with up to eight photos; an admin checks each one before it goes live
+- Listings with up to six photos; an admin checks each one before it goes live
 - Sales with buyer and delivery details, and shipped and delivered steps
 - Revenue, sales, listing, and view charts
 - Everything a buyer can do

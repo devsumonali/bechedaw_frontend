@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { OrdersPage } from '@/(dashboard)/dashboard/shared/Orders';
+import { SellerSales } from '@/(dashboard)/dashboard/seller/Sales';
 
-export const metadata: Metadata = { title: 'Sales' };
+export const metadata: Metadata = { title: 'My Sales' };
 
 export default function Page() {
-    return <OrdersPage title="Sales" basePath="/dashboard/seller/sales" isSales />;
+    return <SellerSales />;
 }

@@ -8,16 +8,21 @@ import { StatusBadge } from '@/components/ui/status';
 import { DataTable } from '@/components/ui/table';
 import { useTable } from '@/hooks/use-table';
 import { count, shortDate } from '@/lib/format';
-import { DashboardPage } from '../shared/Shell';
+import { DashboardPage, useAdminCounts } from '../shared/Shell';
 import { accountStatus, type AdminUserRow } from './Users';
 
 type Tab = 'pending' | 'verified' | 'suspended' | 'rejected';
-const tabs: Array<{ value: Tab; label: string }> = [
-    { value: 'pending', label: 'Pending Applications' },
-    { value: 'verified', label: 'Verified Sellers' },
-    { value: 'suspended', label: 'Suspended' },
-    { value: 'rejected', label: 'Rejected' },
-];
+
+/** The four lists, with how many records each one holds. */
+function useSellerTabs(): Array<{ value: Tab; label: string; count?: number }> {
+    const counts = useAdminCounts();
+    return [
+        { value: 'pending', label: 'Pending Applications', count: counts?.pendingApplications },
+        { value: 'verified', label: 'Verified Sellers', count: counts?.approvedSellers },
+        { value: 'suspended', label: 'Suspended' },
+        { value: 'rejected', label: 'Rejected', count: counts?.rejectedApplications },
+    ];
+}
 
 export function AdminSellers() {
     const [tab, setTab] = useState<Tab>('pending');
@@ -51,6 +56,7 @@ function Applications({
     status: 'pending' | 'rejected';
     onTab: (tab: Tab) => void;
 }) {
+    const tabs = useSellerTabs();
     const table = useTable<Application>('/api/admin/applications', { status });
     return (
         <DashboardPage
@@ -104,7 +110,7 @@ function Applications({
                         header: 'NID Status',
                         cell: (row) =>
                             row.hasDocument ? (
-                                <StatusBadge status="confirmed" label="Submitted" />
+                                <StatusBadge status="confirmed" label="Uploaded" />
                             ) : (
                                 <StatusBadge status="pending" label="Not submitted" />
                             ),
@@ -120,7 +126,7 @@ function Applications({
                         cell: (row) => (
                             <ButtonLink
                                 href={`/dashboard/admin/sellers/${row._id}`}
-                                variant={row.status === 'pending' ? 'primary' : 'secondary'}
+                                variant={row.status === 'pending' ? 'primary' : 'soft'}
                                 size="sm"
                             >
                                 {row.status === 'pending' ? 'Review Application' : 'View Application'}
@@ -141,6 +147,7 @@ function Sellers({
     status: 'verified' | 'suspended';
     onTab: (tab: Tab) => void;
 }) {
+    const tabs = useSellerTabs();
     const table = useTable<AdminUserRow>('/api/admin/users', {
         role: 'seller',
         sellerStatus: 'approved',
@@ -206,7 +213,7 @@ function Sellers({
                         cell: (row) => (
                             <ButtonLink
                                 href={`/dashboard/admin/users/${row._id}`}
-                                variant="secondary"
+                                variant="soft"
                                 size="sm"
                             >
                                 View Profile

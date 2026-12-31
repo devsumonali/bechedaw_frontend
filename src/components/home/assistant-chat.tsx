@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Icon } from '@/components/shared/icon';
+import { Button, buttonClass } from '@/components/ui/button';
 import { Photo } from '@/components/ui/media';
 import { conditionLabel, errorMessage, money } from '@/lib/format';
 import type { ListingCardData } from '@/lib/types';
@@ -22,7 +23,8 @@ const suggestions = [
     'How do I become a seller?',
 ];
 
-export function AssistantChat({ isTall = false }: { isTall?: boolean }) {
+/** The assistant as a card on the home page, or as a full page with its suggestions on the left. */
+export function AssistantChat({ isPage = false }: { isPage?: boolean }) {
     const [messages, setMessages] = useState<Message[]>([]);
     const [draft, setDraft] = useState('');
     const [busy, setBusy] = useState(false);
@@ -61,58 +63,58 @@ export function AssistantChat({ isTall = false }: { isTall?: boolean }) {
         }
     }
 
-    return (
-        <div className="mx-auto flex w-full flex-col rounded-card border border-border-subtle bg-white-surface p-md shadow-[0_24px_60px_rgba(41,60,53,0.1)]">
-            <div className="flex items-center gap-sm border-b border-border-subtle pb-md">
-                <span className="grid size-10 place-items-center rounded-full bg-soft-mint text-primary">
-                    <Icon name="sparkle" className="size-5" />
-                </span>
-                <div>
-                    <p className="font-title text-title-md text-primary-text">Bechedaw Assistant</p>
-                    <p className="text-label-md font-normal text-body-muted">
-                        Recommends live listings only
+    const chat = (
+        <section
+            aria-label="Chat"
+            className={`flex min-w-0 flex-col overflow-hidden rounded-card border border-border-subtle bg-white-surface ${isPage ? '' : 'shadow-[0_24px_60px_rgba(41,60,53,0.1)]'}`}
+        >
+            <header
+                className={`flex items-center gap-sm border-b border-border-subtle px-lg py-md ${isPage ? 'bg-light-green-surface' : ''}`}
+            >
+                {!isPage && <AssistantBadge />}
+                <div className="min-w-0 flex-1">
+                    <p className="font-title text-title-md">
+                        {isPage ? 'Your Conversation' : 'Bechedaw Assistant'}
                     </p>
+                    {!isPage && (
+                        <p className="text-label-md font-normal text-body-muted">
+                            Matches your budget and city
+                        </p>
+                    )}
                 </div>
-            </div>
+                <span className="shrink-0 rounded-full bg-soft-mint px-3 py-1 text-label-sm text-primary-hover">
+                    Live Listings Only
+                </span>
+            </header>
             <div
                 ref={logRef}
                 role="log"
                 aria-live="polite"
                 aria-label="Conversation with the assistant"
-                className={`space-y-md overflow-y-auto py-md ${isTall ? 'h-[28rem]' : 'h-80'}`}
+                className={`space-y-md overflow-y-auto p-lg ${isPage ? 'h-[56vh] min-h-96' : 'h-80'}`}
             >
-                <div className="max-w-[90%] rounded-card rounded-bl-sm bg-light-green-surface px-md py-sm text-body-md">
+                <div className={`max-w-[90%] ${bubble}`}>
                     Hello! Tell me what you need, your budget, and your area. I can also explain how
                     buying and selling work here.
                 </div>
-                {!messages.length && (
-                    <div className="flex flex-wrap gap-2">
-                        {suggestions.map((suggestion) => (
-                            <button
-                                key={suggestion}
-                                type="button"
-                                onClick={() => void ask(suggestion)}
-                                className="rounded-btn border border-border-subtle px-4 py-2 text-left text-label-lg font-normal text-primary-text transition-colors hover:border-primary hover:bg-soft-mint"
-                            >
-                                {suggestion}
-                            </button>
-                        ))}
-                    </div>
+                {!isPage && !messages.length && (
+                    <Suggestions onAsk={ask} className="flex flex-wrap gap-2" />
                 )}
                 {messages.map((message, index) =>
                     message.role === 'user' ? (
                         <p
                             key={index}
-                            className="ml-auto w-fit max-w-[85%] rounded-card rounded-br-sm bg-primary px-md py-sm text-body-md text-white"
+                            className="ml-auto w-fit max-w-[85%] rounded-card rounded-br-sm bg-linear-to-r from-primary to-primary-hover px-lg py-3 text-body-md text-white"
                         >
                             {message.content}
                         </p>
                     ) : (
-                        <div
-                            key={index}
-                            className={`max-w-[95%] rounded-card rounded-bl-sm px-md py-sm ${message.isError ? 'bg-soft-coral' : 'bg-light-green-surface'}`}
-                        >
-                            <p className="whitespace-pre-line text-body-md">{message.content}</p>
+                        <div key={index} className="max-w-[95%]">
+                            <p
+                                className={`w-fit whitespace-pre-line ${bubble} ${message.isError ? 'bg-soft-coral' : ''}`}
+                            >
+                                {message.content}
+                            </p>
                             {message.reply && <ReplyLinks reply={message.reply} />}
                         </div>
                     ),
@@ -120,10 +122,13 @@ export function AssistantChat({ isTall = false }: { isTall?: boolean }) {
                 {busy && (
                     <p
                         role="status"
-                        className="flex w-fit items-center gap-2 rounded-card rounded-bl-sm bg-light-green-surface px-md py-sm text-body-md text-body-muted"
+                        className={`flex w-fit items-center gap-2 text-body-muted ${bubble}`}
                     >
-                        <span aria-hidden="true" className="d-loading d-loading-dots size-5" />
                         Checking current listings
+                        <span
+                            aria-hidden="true"
+                            className="d-loading d-loading-dots size-5 text-primary"
+                        />
                     </p>
                 )}
             </div>
@@ -132,25 +137,81 @@ export function AssistantChat({ isTall = false }: { isTall?: boolean }) {
                     event.preventDefault();
                     void ask(draft);
                 }}
-                className="flex items-center gap-sm rounded-btn border border-border-subtle bg-main-background p-1.5 pl-4 focus-within:border-primary"
+                className="flex items-center gap-sm border-t border-border-subtle p-md"
             >
                 <input
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
                     maxLength={600}
                     aria-label="Message for the assistant"
-                    placeholder="What are you looking for?"
-                    className="min-w-0 flex-1 bg-transparent text-body-md outline-none placeholder:text-body-muted"
+                    placeholder="Ask about prices, condition, or delivery…"
+                    className="h-12 min-w-0 flex-1 rounded-btn border border-border-subtle bg-main-background px-lg text-body-md outline-none placeholder:text-body-muted"
                 />
-                <button
+                <Button
                     type="submit"
                     disabled={busy || draft.trim().length < 2}
                     aria-label="Send message"
-                    className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-12 max-sm:w-12 max-sm:px-0"
                 >
+                    <span className="max-sm:hidden">Send</span>
                     <Icon name="send" className="size-4" />
-                </button>
+                </Button>
             </form>
+        </section>
+    );
+    if (!isPage) return chat;
+    return (
+        <div className="grid items-start gap-lg lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)]">
+            <aside className="rounded-card border border-border-subtle bg-white-surface p-lg">
+                <div className="flex items-center gap-sm">
+                    <AssistantBadge />
+                    <div>
+                        <h1 className="font-title text-title-lg">Bechedaw Assistant</h1>
+                        <p className="text-label-md font-normal text-body-muted">
+                            Smart Pre-Owned Finder
+                        </p>
+                    </div>
+                </div>
+                <p className="mt-md border-b border-border-subtle pb-md text-body-md text-body-muted">
+                    Describe the item, your budget, and your city. I search the listings that are for
+                    sale right now.
+                </p>
+                <p className="mb-2 mt-md font-label text-label-md text-body-muted">Try asking:</p>
+                <Suggestions onAsk={ask} className="grid gap-2" />
+            </aside>
+            {chat}
+        </div>
+    );
+}
+
+const bubble =
+    'rounded-card rounded-bl-sm border border-border-subtle bg-main-background px-lg py-3 text-body-md';
+
+const AssistantBadge = () => (
+    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-soft-mint text-primary">
+        <Icon name="sparkle" className="size-5" />
+    </span>
+);
+
+function Suggestions({
+    onAsk,
+    className,
+}: {
+    onAsk: (question: string) => Promise<void>;
+    className: string;
+}) {
+    return (
+        <div className={className}>
+            {suggestions.map((suggestion) => (
+                <button
+                    key={suggestion}
+                    type="button"
+                    onClick={() => void onAsk(suggestion)}
+                    className="rounded-media bg-light-green-surface px-4 py-2 text-left text-label-lg font-medium text-primary-text transition-colors hover:bg-soft-mint hover:text-primary-hover"
+                >
+                    “{suggestion}”
+                </button>
+            ))}
         </div>
     );
 }
@@ -164,21 +225,31 @@ function ReplyLinks({ reply }: { reply: Reply }) {
                         <li key={listing._id}>
                             <Link
                                 href={`/listings/${listing._id}`}
-                                className="flex items-center gap-3 rounded-media border border-border-subtle bg-white-surface p-2 transition-colors hover:border-primary"
+                                className="group flex items-center gap-md rounded-card border border-border-subtle bg-white-surface p-3 transition-colors hover:border-primary"
                             >
-                                <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-soft-mint">
-                                    <Photo src={listing.image} alt="" sizes="64px" />
+                                <span className="relative size-18 shrink-0 overflow-hidden rounded-media bg-soft-mint sm:size-22">
+                                    <Photo src={listing.image} alt="" sizes="88px" />
                                 </span>
-                                <span className="min-w-0">
-                                    <span className="line-clamp-1 font-title text-label-lg">
+                                <span className="min-w-0 flex-1">
+                                    <span className="inline-block rounded-full bg-soft-mint px-3 py-0.5 text-label-sm">
+                                        {conditionLabel(listing.condition)}
+                                    </span>
+                                    <span className="mt-1 line-clamp-2 font-title text-title-md">
                                         {listing.title}
                                     </span>
-                                    <span className="block font-title text-title-md text-primary">
+                                    <span className="line-clamp-1 text-label-md text-body-muted">
+                                        {listing.sellerName ? `${listing.sellerName} • ` : ''}
+                                        {listing.location}
+                                    </span>
+                                    <span className="mt-1 block font-title text-title-md tabular-nums sm:hidden">
                                         {money(listing.price)}
                                     </span>
-                                    <span className="line-clamp-1 text-label-sm text-body-muted">
-                                        {conditionLabel(listing.condition)} · {listing.location}
+                                </span>
+                                <span className="flex shrink-0 flex-col items-end gap-2 max-sm:hidden">
+                                    <span className="font-title text-title-lg tabular-nums">
+                                        {money(listing.price)}
                                     </span>
+                                    <span className={buttonClass({ size: 'sm' })}>View Listing</span>
                                 </span>
                             </Link>
                         </li>
@@ -191,7 +262,7 @@ function ReplyLinks({ reply }: { reply: Reply }) {
                     {reply.categories.map((category) => (
                         <Link
                             key={category._id}
-                            href={`/explore?category=${encodeURIComponent(category._id)}`}
+                            href={`/categories/${encodeURIComponent(category._id)}`}
                             className="rounded-btn border border-border-subtle bg-white-surface px-3 py-1.5 text-label-md hover:border-primary hover:text-primary"
                         >
                             {category.name}

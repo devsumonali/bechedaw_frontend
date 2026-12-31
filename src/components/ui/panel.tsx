@@ -35,37 +35,54 @@ export function Panel({
     );
 }
 
+export function Pill({ children, isPeach = false }: { children: React.ReactNode; isPeach?: boolean }) {
+    return (
+        <span
+            className={`inline-block whitespace-nowrap rounded-full px-3 py-1 font-label text-label-sm font-semibold text-primary-text ${isPeach ? 'bg-soft-peach' : 'bg-soft-mint'}`}
+        >
+            {children}
+        </span>
+    );
+}
+
+/** One number on a dashboard. The children are a short note beside it. */
 export function StatTile({
     label,
-    value,
-    note,
     icon,
-    isCoral = false,
+    value,
+    isPeach = false,
+    className = '',
+    children,
 }: {
     label: string;
-    value?: string;
-    note?: string;
     icon: IconName;
-    isCoral?: boolean;
+    value?: string;
+    isPeach?: boolean;
+    className?: string;
+    children?: React.ReactNode;
 }) {
     return (
-        <article className="flex items-start justify-between gap-3 rounded-card border border-border-subtle bg-white-surface p-lg">
-            <div className="min-w-0">
-                <p className="font-label text-label-lg text-body-muted">{label}</p>
-                {value === undefined ? (
-                    <div aria-hidden="true" className="d-skeleton mt-2 h-8 w-24 bg-soft-mint" />
-                ) : (
-                    <p className="mt-1 break-words font-headline text-headline-md-mobile text-primary-text">
-                        {value}
-                    </p>
-                )}
-                {note && <p className="mt-1 text-label-md font-normal text-body-muted">{note}</p>}
+        <article
+            className={`grid content-between gap-2 rounded-card border border-border-subtle bg-white-surface p-lg ${className}`}
+        >
+            <div className="flex items-center justify-between gap-3">
+                <h2 className="font-label text-label-lg font-medium text-body-muted">{label}</h2>
+                <span
+                    className={`grid size-10 shrink-0 place-items-center rounded-media ${isPeach ? 'bg-soft-peach text-[#b8543a]' : 'bg-soft-mint text-primary'}`}
+                >
+                    <Icon name={icon} className="size-5" />
+                </span>
             </div>
-            <span
-                className={`grid size-11 shrink-0 place-items-center rounded-media ${isCoral ? 'bg-soft-peach text-[#b8543a]' : 'bg-soft-mint text-primary'}`}
-            >
-                <Icon name={icon} className="size-5" />
-            </span>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                {value === undefined ? (
+                    <span aria-hidden="true" className="d-skeleton h-9 w-24 bg-soft-mint" />
+                ) : (
+                    <p className="font-headline text-headline-md-mobile tabular-nums">{value}</p>
+                )}
+                {children && (
+                    <div className="text-label-md font-normal text-body-muted">{children}</div>
+                )}
+            </div>
         </article>
     );
 }

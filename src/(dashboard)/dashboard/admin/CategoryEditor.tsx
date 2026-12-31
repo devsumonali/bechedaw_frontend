@@ -59,11 +59,11 @@ function CategoryForm({ category }: { category?: Category }) {
         if (isSaved) router.push(list[1]);
     }
     return (
-        <form onSubmit={submit} className="max-w-3xl">
-            <Panel>
+        <form onSubmit={submit} className="mx-auto max-w-3xl">
+            <Panel className="lg:p-xl">
                 <div className="grid gap-lg">
                     <label className="font-label text-label-lg">
-                        Category name
+                        Category Name
                         <input
                             required
                             name="name"
@@ -102,15 +102,15 @@ function CategoryForm({ category }: { category?: Category }) {
                         />
                     </label>
                 </div>
-            </Panel>
-            <div className="mt-lg flex flex-wrap gap-3">
+                <div className="mt-lg flex flex-wrap justify-end gap-3 border-t border-border-subtle pt-lg">
                 <ButtonLink href={list[1]} variant="secondary">
                     Cancel
                 </ButtonLink>
                 <Button type="submit" busy={busy}>
                     Save Category
                 </Button>
-            </div>
+                </div>
+            </Panel>
         </form>
     );
 }

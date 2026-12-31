@@ -111,7 +111,7 @@ export function AdminUsers() {
                         cell: (user) => (
                             <ButtonLink
                                 href={`/dashboard/admin/users/${user._id}`}
-                                variant="secondary"
+                                variant="soft"
                                 size="sm"
                                 aria-label={`View details of ${user.name}`}
                             >

@@ -22,7 +22,7 @@ type OrderRow = {
     createdAt: string;
 };
 type Data = {
-    user: AdminUserRow & { image?: string; address?: string; businessDescription?: string };
+    user: AdminUserRow & { image?: string; address?: string; businessDescription?: string; payoutMethod?: string; payoutAccount?: string; };
     purchases: OrderRow[];
     sales: OrderRow[];
     listings: Array<{
@@ -75,7 +75,7 @@ export function AdminUserDetails({ id }: { id: string }) {
                         )}
                         {isSeller && user.sellerStatus === 'approved' && (
                             <Button
-                                variant={user.isSuspended ? 'primary' : 'danger-outline'}
+                                variant={user.isSuspended ? 'primary' : 'soft-danger'}
                                 onClick={() =>
                                     confirm(
                                         user.isSuspended
@@ -168,6 +168,12 @@ export function AdminUserDetails({ id }: { id: string }) {
                                 ? [
                                       ['Business', user.businessName || 'Not provided'],
                                       ['Seller status', <StatusBadge key="s" status={user.sellerStatus} />],
+                                      [
+                                          'Payout account',
+                                          user.payoutMethod
+                                              ? `${user.payoutMethod}: ${user.payoutAccount}`
+                                              : 'Not provided',
+                                      ],
                                       ['Total sales', `${money(totalSales)} (${count(salesCount)})`],
                                   ]
                                 : []) as Array<[string, React.ReactNode]>),

@@ -1,112 +1,19 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { ListingCard } from '@/components/listings/ListingCard';
-import { Button, ButtonLink } from '@/components/ui/button';
-import {
-    BlockSkeleton,
-    EmptyState,
-    ErrorState,
-    ListingGridSkeleton,
-} from '@/components/ui/feedback';
+import { Button } from '@/components/ui/button';
+import { BlockSkeleton, ErrorState } from '@/components/ui/feedback';
+import { Icon } from '@/components/shared/icon';
+import { PasswordField } from '@/components/shared/PasswordField';
 import { Avatar } from '@/components/ui/media';
-import { Pagination } from '@/components/ui/pagination';
-import { Panel, Stars } from '@/components/ui/panel';
+import { Panel } from '@/components/ui/panel';
 import { useAction } from '@/hooks/use-action';
 import { useApi } from '@/hooks/use-api';
-import { useTable } from '@/hooks/use-table';
-import { shortDate } from '@/lib/format';
+import { passwordProblem, updatePassword } from '@/services/authService';
 import { compressImage } from '@/lib/images';
-import type { ListingCardData } from '@/lib/types';
 import { useSession } from '@/providers/session';
 import { apiSend } from '@/services/api';
 import { DashboardPage } from './Shell';
-
-export function WishlistPage() {
-    const { data, error, reload } = useApi<{ data: ListingCardData[] }>('/api/wishlist');
-    const { saved } = useSession();
-    // An item disappears as soon as its heart is switched off.
-    const items = data?.data.filter((item) => saved.includes(item._id));
-    return (
-        <DashboardPage title="Wishlist" badge={items?.length ? `${items.length} saved` : undefined}>
-            {error ? (
-                <ErrorState message={error} onRetry={reload} />
-            ) : !items ? (
-                <ListingGridSkeleton count={4} className="sm:grid-cols-2 xl:grid-cols-4" />
-            ) : items.length ? (
-                <>
-                    <p className="mb-lg text-body-md text-body-muted">
-                        We notify you when the price of a saved item drops.
-                    </p>
-                    <div className="grid gap-lg sm:grid-cols-2 xl:grid-cols-4">
-                        {items.map((item) => (
-                            <ListingCard key={item._id} listing={item} />
-                        ))}
-                    </div>
-                </>
-            ) : (
-                <EmptyState
-                    icon="heart"
-                    title="Your wishlist is empty"
-                    action={<ButtonLink href="/explore">Browse Listings</ButtonLink>}
-                >
-                    Select the heart on any item to save it here.
-                </EmptyState>
-            )}
-        </DashboardPage>
-    );
-}
-
-type MyReview = {
-    _id: string;
-    orderId: string;
-    listingTitle?: string;
-    rating: number;
-    comment: string;
-    createdAt: string;
-};
-
-export function ReviewsPage() {
-    const table = useTable<MyReview>('/api/reviews/mine');
-    return (
-        <DashboardPage title="My Reviews">
-            {table.error ? (
-                <ErrorState message={table.error} onRetry={table.reload} />
-            ) : !table.rows ? (
-                <BlockSkeleton blocks={3} />
-            ) : table.rows.length ? (
-                <ul className="grid gap-lg md:grid-cols-2">
-                    {table.rows.map((review) => (
-                        <li
-                            key={review._id}
-                            className="flex flex-col rounded-card border border-border-subtle bg-white-surface p-lg"
-                        >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <Stars rating={review.rating} />
-                                <span className="text-label-lg font-normal text-body-muted">
-                                    {shortDate(review.createdAt)}
-                                </span>
-                            </div>
-                            <p className="mt-3 flex-1 text-body-md">{review.comment}</p>
-                            <Link
-                                href={`/dashboard/orders/${review.orderId}`}
-                                className="mt-3 border-t border-border-subtle pt-3 text-label-lg text-primary hover:underline"
-                            >
-                                {review.listingTitle ?? 'View order'}
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <EmptyState icon="star" title="You have not written a review yet">
-                    You can review an order after it is delivered.
-                </EmptyState>
-            )}
-            <Pagination info={table.info} onChange={table.setPage} />
-        </DashboardPage>
-    );
-}
 
 type Profile = {
     name: string;
@@ -117,12 +24,26 @@ type Profile = {
     role: string;
     businessName: string;
     businessDescription: string;
+    sellerStatus?: string;
+    payoutMethod: string;
+    payoutAccount: string;
+    createdAt?: string;
 };
 
 export function ProfilePage() {
     const { data, error, reload } = useApi<{ data: Profile }>('/api/profile');
     return (
-        <DashboardPage title="Profile Settings">
+        <DashboardPage
+            title={data?.data.role === 'seller' ? 'Seller Profile Settings' : 'Profile Settings'}
+            badge={
+                data?.data.sellerStatus === 'approved' && (
+                    <>
+                        <Icon name="shield" className="size-3.5" />
+                        Verified Store
+                    </>
+                )
+            }
+        >
             {error ? (
                 <ErrorState message={error} onRetry={reload} />
             ) : data ? (
@@ -140,6 +61,9 @@ function ProfileForm({ profile }: { profile: Profile }) {
     const [image, setImage] = useState(profile.image);
     const [name, setName] = useState(profile.name);
     const isSeller = profile.role === 'seller';
+    const [payoutMethod, setPayoutMethod] = useState(profile.payoutMethod);
+    const label = 'font-label text-label-lg';
+    const field = 'field mt-1.5 bg-main-background! font-normal';
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const fields = Object.fromEntries(new FormData(event.currentTarget));
@@ -152,38 +76,76 @@ function ProfileForm({ profile }: { profile: Profile }) {
             await refresh();
         }, 'Profile saved.');
     }
-    return (
-        <form onSubmit={submit} className="grid max-w-3xl gap-lg">
-            <Panel title="Personal Details">
-                <div className="flex flex-wrap items-center gap-md">
+    const contact = (
+        <>
+            <label className={label}>
+                {isSeller ? 'Business Phone' : 'Phone Number'}
+                <input
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    maxLength={20}
+                    defaultValue={profile.phone}
+                    placeholder="01XXXXXXXXX"
+                    className={field}
+                />
+            </label>
+            <label className={`${label} order-last sm:col-span-2`}>
+                {isSeller ? 'Pickup Address' : 'Default Delivery Address'}
+                <input
+                    name="address"
+                    autoComplete="street-address"
+                    maxLength={250}
+                    defaultValue={profile.address}
+                    placeholder="House, road, area, city"
+                    className={field}
+                />
+            </label>
+        </>
+    );
+    const personal = (
+        <Panel title={isSeller ? 'Personal Details' : undefined}>
+                <div className="flex flex-wrap items-center gap-md border-b border-border-subtle pb-lg">
                     <Avatar name={name} image={image} className="size-20 text-headline-md-mobile" />
-                    <div className="flex flex-wrap gap-3">
-                        <label className="inline-flex h-11 cursor-pointer items-center rounded-btn border border-border-subtle px-6 font-label text-label-lg transition-colors focus-within:border-primary hover:border-primary hover:bg-soft-mint">
-                            Change Picture
-                            <input
-                                type="file"
-                                accept="image/png,image/jpeg,image/webp"
-                                className="sr-only"
-                                onChange={(event) => {
-                                    const file = event.target.files?.[0];
-                                    event.target.value = '';
-                                    if (file)
-                                        void run(async () =>
-                                            setImage(await compressImage(file, 400, 200_000)),
-                                        );
-                                }}
-                            />
-                        </label>
-                        {image && (
-                            <Button variant="ghost" onClick={() => setImage(null)}>
-                                Remove Picture
-                            </Button>
+                    <div className="min-w-0">
+                        <p className="truncate font-title text-title-lg">{name}</p>
+                        {profile.createdAt && (
+                            <p className="text-label-lg font-normal text-body-muted">
+                                Member since{' '}
+                                {new Date(profile.createdAt).toLocaleDateString('en-GB', {
+                                    month: 'long',
+                                    year: 'numeric',
+                                })}
+                            </p>
                         )}
+                        <div className="mt-2 flex flex-wrap gap-2">
+                            <label className="inline-flex h-9 cursor-pointer items-center rounded-btn border border-transparent bg-soft-mint px-4 font-label text-label-md font-semibold transition-colors has-[:focus-visible]:border-primary hover:border-primary">
+                                Upload New Photo
+                                <input
+                                    type="file"
+                                    accept="image/png,image/jpeg,image/webp"
+                                    className="sr-only"
+                                    onChange={(event) => {
+                                        const file = event.target.files?.[0];
+                                        event.target.value = '';
+                                        if (file)
+                                            void run(async () =>
+                                                setImage(await compressImage(file, 400, 200_000)),
+                                            );
+                                    }}
+                                />
+                            </label>
+                            {image && (
+                                <Button variant="secondary" size="sm" onClick={() => setImage(null)}>
+                                    Remove
+                                </Button>
+                            )}
+                        </div>
                     </div>
                 </div>
-                <div className="mt-lg grid gap-md sm:grid-cols-2">
-                    <label className="font-label text-label-lg">
-                        Full name
+                <div className={`mt-lg grid gap-md ${isSeller ? '' : 'sm:grid-cols-2'}`}>
+                    <label className={label}>
+                        Full Name
                         <input
                             required
                             name="name"
@@ -192,72 +154,188 @@ function ProfileForm({ profile }: { profile: Profile }) {
                             autoComplete="name"
                             value={name}
                             onChange={(event) => setName(event.target.value)}
-                            className="field mt-1.5 font-normal"
+                            className={field}
                         />
                     </label>
-                    <label className="font-label text-label-lg">
-                        Email address
+                    <label className={label}>
+                        Email Address
+                        <input disabled value={profile.email} className="field mt-1.5 font-normal" />
+                    </label>
+                    {!isSeller && contact}
+                </div>
+                {!isSeller && (
+                    <div className="mt-lg flex justify-end border-t border-border-subtle pt-lg">
+                        <Button type="submit" busy={busy}>
+                            Save Changes
+                        </Button>
+                    </div>
+                )}
+        </Panel>
+    );
+    if (!isSeller)
+        return (
+            <div className="grid items-start gap-lg xl:grid-cols-12">
+                <form onSubmit={submit} className="xl:col-span-8">
+                    {personal}
+                </form>
+                <div className="grid gap-lg xl:col-span-4">
+                    <SecurityPanel />
+                    <section className="rounded-card border border-border-subtle bg-light-green-surface p-lg">
+                        <h2 className="font-title text-title-lg">Notifications</h2>
+                        <p className="mt-1 text-label-lg font-normal text-body-muted">
+                            Bechedaw tells you about:
+                        </p>
+                        <ul className="mt-md grid gap-3 text-body-md">
+                            {['Payments and refunds', 'Shipping and delivery', 'Wishlist price drops'].map(
+                                (item) => (
+                                    <li key={item} className="flex items-center justify-between gap-3">
+                                        {item}
+                                        <Icon name="check-circle" className="size-5 text-primary" />
+                                    </li>
+                                ),
+                            )}
+                        </ul>
+                    </section>
+                </div>
+            </div>
+        );
+    return (
+        <div className="grid gap-lg">
+        <form onSubmit={submit} className="grid items-start gap-lg xl:grid-cols-12">
+            <Panel
+                title="Storefront Information"
+                description="Buyers see the name and bio on your listings."
+                className="xl:col-span-8"
+            >
+                <div className="grid gap-md sm:grid-cols-2">
+                    <label className={label}>
+                        Store / Business Name
                         <input
-                            disabled
-                            value={profile.email}
-                            className="field mt-1.5 font-normal"
+                            required
+                            name="businessName"
+                            minLength={2}
+                            maxLength={120}
+                            defaultValue={profile.businessName || profile.name}
+                            className={field}
                         />
                     </label>
-                    <label className="font-label text-label-lg">
-                        Phone number
-                        <input
-                            name="phone"
-                            type="tel"
-                            autoComplete="tel"
-                            maxLength={20}
-                            defaultValue={profile.phone}
-                            placeholder="01XXXXXXXXX"
-                            className="field mt-1.5 font-normal"
-                        />
-                    </label>
-                    <label className="font-label text-label-lg">
-                        Address
-                        <input
-                            name="address"
-                            autoComplete="street-address"
-                            maxLength={250}
-                            defaultValue={profile.address}
-                            placeholder="House, road, area, city"
-                            className="field mt-1.5 font-normal"
+                    {contact}
+                    <label className={`${label} sm:col-span-2`}>
+                        Store Bio
+                        <textarea
+                            name="businessDescription"
+                            maxLength={1500}
+                            rows={4}
+                            defaultValue={profile.businessDescription}
+                            placeholder="What do you sell, and how do you check each item?"
+                            className={field}
                         />
                     </label>
                 </div>
+                <div className="mt-lg flex justify-end border-t border-border-subtle pt-md">
+                    <Button type="submit" busy={busy}>
+                        Update Storefront
+                    </Button>
+                </div>
             </Panel>
-            {isSeller && (
-                <Panel title="Business Details" description="Buyers see this on your listings.">
+            <div className="grid gap-lg xl:col-span-4">
+                <Panel
+                    title="Payout Account"
+                    description="The admin team sends your released payouts here."
+                >
                     <div className="grid gap-md">
-                        <label className="font-label text-label-lg">
-                            Business name
-                            <input
-                                required
-                                name="businessName"
-                                minLength={2}
-                                maxLength={120}
-                                defaultValue={profile.businessName || profile.name}
-                                className="field mt-1.5 font-normal"
-                            />
+                        <label className={label}>
+                            Payout Method
+                            <select
+                                name="payoutMethod"
+                                value={payoutMethod}
+                                onChange={(event) => setPayoutMethod(event.target.value)}
+                                className={field}
+                            >
+                                <option value="">Not set</option>
+                                <option>bKash</option>
+                                <option>Nagad</option>
+                                <option value="Bank">Bank account</option>
+                            </select>
                         </label>
-                        <label className="font-label text-label-lg">
-                            Business description
-                            <textarea
-                                name="businessDescription"
-                                maxLength={1500}
-                                rows={4}
-                                defaultValue={profile.businessDescription}
-                                className="field mt-1.5 font-normal"
-                            />
-                        </label>
+                        {payoutMethod && (
+                            <label className={label}>
+                                {payoutMethod === 'Bank' ? 'Bank Details' : `${payoutMethod} Number`}
+                                <input
+                                    key={payoutMethod}
+                                    required
+                                    name="payoutAccount"
+                                    maxLength={160}
+                                    autoComplete="off"
+                                    defaultValue={
+                                        payoutMethod === profile.payoutMethod
+                                            ? profile.payoutAccount
+                                            : ''
+                                    }
+                                    placeholder={
+                                        payoutMethod === 'Bank'
+                                            ? 'Bank, branch, account name and number'
+                                            : '01XXXXXXXXX'
+                                    }
+                                    className={field}
+                                />
+                            </label>
+                        )}
+                        <Button type="submit" variant="secondary" busy={busy}>
+                            Save Payout Method
+                        </Button>
                     </div>
                 </Panel>
-            )}
-            <Button type="submit" busy={busy} className="justify-self-start">
-                Save Changes
-            </Button>
+                {personal}
+            </div>
         </form>
+            <div className="grid gap-lg xl:grid-cols-12">
+                <div className="xl:col-span-8">
+                    <SecurityPanel />
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function SecurityPanel() {
+    const { busy, run } = useAction();
+    async function submit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const fields = new FormData(form);
+        const next = String(fields.get('newPassword'));
+        const isSaved = await run(async () => {
+            const problem = passwordProblem(next);
+            if (problem) throw new Error(problem);
+            await updatePassword(String(fields.get('currentPassword')), next);
+        }, 'Password updated. Other devices are signed out.');
+        if (isSaved) form.reset();
+    }
+    return (
+        <Panel title="Security">
+            <form onSubmit={submit} className="grid gap-md">
+                <label className="font-label text-label-lg">
+                    Current Password
+                    <PasswordField
+                        name="currentPassword"
+                        autoComplete="current-password"
+                        placeholder="Your current password"
+                    />
+                </label>
+                <label className="font-label text-label-lg">
+                    New Password
+                    <PasswordField
+                        name="newPassword"
+                        minLength={6}
+                        autoComplete="new-password"
+                        placeholder="6+ characters, Aa"
+                    />
+                </label>
+                <Button type="submit" variant="secondary" busy={busy}>
+                    Update Password
+                </Button>
+            </form>
+        </Panel>
     );
 }

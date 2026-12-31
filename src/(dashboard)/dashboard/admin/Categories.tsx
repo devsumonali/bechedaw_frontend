@@ -34,7 +34,7 @@ export function AdminCategories() {
                 ['Admin', '/dashboard/admin'],
                 ['Categories', base],
             ]}
-            actions={
+            action={
                 <ButtonLink href={`${base}/create`}>
                     <Icon name="plus" className="size-4" />
                     Add Category
@@ -62,46 +62,35 @@ export function AdminCategories() {
                     {table.rows.map((category) => (
                         <li
                             key={category._id}
-                            className="flex flex-col rounded-card border border-border-subtle bg-white-surface p-md"
+                            className="flex items-center gap-md rounded-card border border-border-subtle bg-white-surface p-lg"
                         >
-                            <div className="relative aspect-video overflow-hidden rounded-media bg-soft-mint">
-                                <Photo
-                                    src={category.image}
-                                    alt=""
-                                    sizes="(max-width: 640px) 100vw, 33vw"
-                                />
-                            </div>
-                            <div className="mt-md flex items-start justify-between gap-3">
-                                <div>
-                                    <h2 className="font-title text-title-lg">{category.name}</h2>
-                                    <p className="text-label-lg font-normal text-body-muted">
-                                        {count(category.activeCount)} active{' '}
-                                        {category.activeCount === 1 ? 'listing' : 'listings'}
-                                    </p>
-                                </div>
+                            <span className="relative size-18 shrink-0 overflow-hidden rounded-media bg-soft-mint">
+                                <Photo src={category.image} alt="" sizes="72px" />
+                            </span>
+                            <div className="min-w-0 flex-1">
+                                <h2 className="font-title text-title-md">{category.name}</h2>
+                                <p className="text-label-md font-normal text-body-muted">
+                                    {count(category.activeCount)} active{' '}
+                                    {category.activeCount === 1 ? 'listing' : 'listings'}
+                                </p>
                                 {category.isActive === false && (
-                                    <StatusBadge status="hidden" label="Inactive" />
+                                    <span className="mt-1 inline-block">
+                                        <StatusBadge status="hidden" label="Inactive" />
+                                    </span>
                                 )}
                             </div>
-                            {category.description && (
-                                <p className="mt-2 line-clamp-2 text-body-md text-body-muted">
-                                    {category.description}
-                                </p>
-                            )}
-                            <div className="mt-auto flex gap-3 pt-md">
+                            <div className="flex shrink-0 gap-1.5">
                                 <ButtonLink
                                     href={`${base}/${category._id}/edit`}
-                                    variant="secondary"
+                                    variant="soft"
                                     size="sm"
-                                    className="flex-1"
                                     aria-label={`Edit ${category.name}`}
                                 >
                                     Edit
                                 </ButtonLink>
                                 <Button
-                                    variant="danger-outline"
-                                    size="sm"
-                                    className="flex-1"
+                                    variant="soft-danger"
+                                    size="icon"
                                     disabled={category.listingCount > 0}
                                     title={
                                         category.listingCount > 0
@@ -121,7 +110,7 @@ export function AdminCategories() {
                                         })
                                     }
                                 >
-                                    Delete
+                                    <Icon name="trash" className="size-4" />
                                 </Button>
                             </div>
                         </li>

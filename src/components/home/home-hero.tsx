@@ -40,12 +40,22 @@ export function HomeHero({
         <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_right,#E9F5EF_0%,#FFF9F1_52%,#FCEFE8_100%)] py-2xl lg:py-section">
             <div className="relative mx-auto grid max-w-container-max grid-cols-1 items-center gap-2xl px-lg lg:grid-cols-12 lg:px-xl">
                 <div className="flex flex-col gap-lg lg:col-span-7">
+                    <motion.p
+                        {...enter(0)}
+                        className="inline-flex items-center gap-2 self-start rounded-full border border-border-subtle bg-white-surface/90 px-md py-1.5 font-label text-label-md text-primary-text shadow-[0_4px_14px_rgba(41,60,53,0.04)]"
+                    >
+                        <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
+                        <Icon name="shield" className="size-4 text-primary" />
+                        Bangladesh’s Trusted Community Marketplace
+                    </motion.p>
                     <motion.h1
                         {...enter(0)}
                         className="font-display text-display-lg-mobile text-primary-text lg:text-display-lg"
                     >
                         Find Great Deals. Give Good Things a{' '}
-                        <span className="text-primary">New Life.</span>
+                        <span className="bg-linear-to-r from-primary to-primary-hover bg-clip-text text-transparent">
+                            New Life.
+                        </span>
                     </motion.h1>
                     <motion.p
                         {...enter(0.08)}
@@ -54,20 +64,11 @@ export function HomeHero({
                         Discover pre-loved treasures, shop smarter, and give your unused items a new
                         home with a trusted community in Bangladesh.
                     </motion.p>
-                    <motion.div {...enter(0.16)} className="flex flex-wrap items-center gap-md">
-                        <ButtonLink href="/sell" size="lg">
-                            Start Selling
-                            <Icon name="arrow" className="size-4" />
-                        </ButtonLink>
-                        <ButtonLink href="/explore" size="lg" variant="secondary">
-                            Explore Listings
-                        </ButtonLink>
-                    </motion.div>
                     <motion.form
-                        {...enter(0.24)}
+                        {...enter(0.16)}
                         role="search"
                         onSubmit={search}
-                        className="flex max-w-168 flex-col gap-sm rounded-card border border-border-subtle bg-white-surface p-sm shadow-[0_14px_40px_rgba(41,60,53,0.07)] transition-colors focus-within:border-primary sm:flex-row sm:items-center sm:rounded-btn"
+                        className="flex max-w-168 flex-col gap-sm rounded-card border border-border-subtle bg-white-surface p-sm shadow-[0_14px_40px_rgba(41,60,53,0.07)] transition-colors sm:flex-row sm:items-center sm:rounded-btn"
                     >
                         <label className="flex flex-1 items-center">
                             <Icon name="search" className="ml-md size-4 shrink-0 text-primary" />
@@ -79,6 +80,7 @@ export function HomeHero({
                                 className="h-11 w-full min-w-0 bg-transparent px-sm text-body-md outline-none placeholder:text-body-muted"
                             />
                         </label>
+                        <span aria-hidden="true" className="h-6 w-px bg-border-subtle max-sm:hidden" />
                         <select
                             name="category"
                             aria-label="Category"
@@ -93,6 +95,15 @@ export function HomeHero({
                         </select>
                         <Button type="submit">Search</Button>
                     </motion.form>
+                    <motion.div {...enter(0.24)} className="flex flex-wrap items-center gap-md">
+                        <ButtonLink href="/sell" size="lg">
+                            Start Selling
+                            <Icon name="arrow" className="size-4" />
+                        </ButtonLink>
+                        <ButtonLink href="/explore" size="lg" variant="secondary">
+                            Explore Listings
+                        </ButtonLink>
+                    </motion.div>
                 </div>
                 <motion.div
                     initial={{ opacity: 0, scale: 0.97 }}
@@ -123,21 +134,30 @@ export function HomeHero({
                                 <span className="block truncate text-label-md">
                                     {highlight.title}
                                 </span>
-                                <span className="block font-title text-title-md text-primary">
+                                <span className="block text-label-lg tabular-nums text-primary">
                                     {money(highlight.price)}
                                 </span>
-                                <span className="block text-label-sm text-body-muted">
-                                    {conditionLabel(highlight.condition)}
-                                </span>
+                            </span>
+                            <span className="shrink-0 rounded-full bg-soft-mint px-sm py-xs text-label-sm">
+                                {conditionLabel(highlight.condition)}
                             </span>
                         </Link>
                     )}
                     {listingCount > 0 && (
-                        <p className="absolute -right-3 -top-4 hidden items-center gap-sm rounded-btn border border-border-subtle bg-white-surface px-md py-sm font-label text-label-lg shadow-[0_14px_32px_rgba(41,60,53,0.1)] sm:flex">
-                            <Icon name="badge" className="size-5 text-primary" />
-                            {count(listingCount)} reviewed {listingCount === 1 ? 'item' : 'items'}{' '}
-                            on sale
-                        </p>
+                        <div className="absolute -right-3 -top-4 hidden items-center gap-sm rounded-btn border border-border-subtle bg-white-surface py-sm pl-sm pr-md shadow-[0_14px_32px_rgba(41,60,53,0.1)] sm:flex">
+                            <span className="grid size-9 place-items-center rounded-full border border-border-subtle bg-soft-mint text-primary">
+                                <Icon name="badge" className="size-4" />
+                            </span>
+                            <p>
+                                <span className="block font-label text-label-md tabular-nums">
+                                    {count(listingCount)} Reviewed{' '}
+                                    {listingCount === 1 ? 'Item' : 'Items'}
+                                </span>
+                                <span className="block text-label-sm text-body-muted">
+                                    On sale right now
+                                </span>
+                            </p>
+                        </div>
                     )}
                 </motion.div>
             </div>

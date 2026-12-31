@@ -9,7 +9,6 @@ type PasswordFieldProps = {
     placeholder?: string;
     required?: boolean;
     minLength?: number;
-    className?: string;
 };
 
 export function PasswordField({
@@ -18,11 +17,10 @@ export function PasswordField({
     placeholder,
     required = true,
     minLength,
-    className = 'mt-1 h-11 w-full rounded-input border border-border-subtle bg-main-background px-3 pr-11 font-body text-label-md outline-none focus:border-primary focus:ring-2 focus:ring-primary/10',
 }: PasswordFieldProps) {
     const [visible, setVisible] = useState(false);
     return (
-        <span className="relative mt-1 block">
+        <span className="relative mt-1.5 block">
             <input
                 required={required}
                 name={name}
@@ -30,7 +28,7 @@ export function PasswordField({
                 autoComplete={autoComplete}
                 placeholder={placeholder}
                 minLength={minLength}
-                className={className}
+                className="field pr-12! font-normal"
             />
             <button
                 type="button"

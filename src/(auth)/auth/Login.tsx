@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { AuthPanel } from '@/(auth)/auth/AuthPanel';
-import { Icon } from '@/components/shared/icon';
+import { PasswordField } from '@/components/shared/PasswordField';
+import { Button } from '@/components/ui/button';
 import { FcGoogle } from 'react-icons/fc';
 import { errorMessage } from '@/lib/format';
 import { safeNext } from '@/lib/site';
@@ -18,7 +19,6 @@ export function LoginForm() {
     const [error, setError] = useState(
         params.get('error') ? 'Google sign-in was not completed. Please try again.' : '',
     );
-    const [showPassword, setShowPassword] = useState(false);
     async function submit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setBusy(true);
@@ -38,17 +38,17 @@ export function LoginForm() {
     }
     return (
         <main className="flex min-h-[calc(100vh-10rem)] items-center justify-center bg-main-background px-4 py-10">
-            <section className="flex w-full max-w-232 overflow-hidden rounded-2xl border border-border-subtle bg-white-surface shadow-[0_18px_70px_rgba(41,60,53,.08)]">
+            <section className="flex w-full max-w-232 overflow-hidden rounded-card border border-border-subtle bg-white-surface shadow-[0_18px_70px_rgba(41,60,53,.08)]">
                 <AuthPanel />
                 <div className="flex w-full flex-col justify-center p-7 sm:p-10 lg:w-[62%] lg:px-12">
-                    <h2 className="font-headline text-headline-md text-primary-text">
+                    <h1 className="font-headline text-headline-md text-primary-text">
                         Sign in to Bechedaw
-                    </h2>
-                    <p className="mt-1 font-body text-label-lg text-secondary-text">
+                    </h1>
+                    <p className="mt-1 font-body text-body-md text-body-muted">
                         Enter your account details below to continue.
                     </p>
                     <form onSubmit={submit} className="mt-6 space-y-4">
-                        <label className="block font-label text-label-sm text-primary-text">
+                        <label className="block font-label text-label-lg text-primary-text">
                             Email Address
                             <input
                                 required
@@ -56,33 +56,20 @@ export function LoginForm() {
                                 type="email"
                                 autoComplete="email"
                                 placeholder="you@example.com"
-                                className="mt-1.5 h-11 w-full rounded-input border border-border-subtle bg-main-background px-4 font-body text-body-md outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+                                className="field mt-1.5 font-normal"
                             />
                         </label>
-                        <label className="block font-label text-label-sm text-primary-text">
+                        <label className="block font-label text-label-lg text-primary-text">
                             Password
-                            <span className="relative mt-1.5 block">
-                                <input
-                                    required
-                                    name="password"
-                                    type={showPassword ? 'text' : 'password'}
-                                    autoComplete="current-password"
-                                    placeholder="Enter your password"
-                                    className="h-11 w-full rounded-input border border-border-subtle bg-main-background px-4 pr-12 font-body text-body-md outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
-                                />
-                                <button
-                                    type="button"
-                                    aria-label="Toggle password visibility"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-3 top-3 text-secondary-text"
-                                >
-                                    <Icon name={showPassword ? 'eye-off' : 'eye'} className="size-4" />
-                                </button>
-                            </span>
+                            <PasswordField
+                                name="password"
+                                autoComplete="current-password"
+                                placeholder="Enter your password"
+                            />
                         </label>
-                        <div className="flex items-center justify-between font-label text-label-sm">
+                        <div className="flex items-center justify-between gap-3 font-label text-label-lg font-normal">
                             <label className="flex items-center gap-2 text-body-muted">
-                                <input name="remember" type="checkbox" defaultChecked className="accent-primary" />
+                                <input name="remember" type="checkbox" defaultChecked className="size-4 accent-primary" />
                                 Remember me
                             </label>
                             <Link href="/forgot-password" className="text-primary hover:underline">
@@ -92,25 +79,22 @@ export function LoginForm() {
                         {error && (
                             <p
                                 role="alert"
-                                className="rounded-lg bg-soft-coral px-3 py-2 font-body text-label-md text-[#9a3e2b]"
+                                className="rounded-media bg-soft-coral px-4 py-3 text-body-md"
                             >
                                 {error}
                             </p>
                         )}
-                        <button
-                            disabled={busy}
-                            className="h-11 w-full rounded-btn bg-primary font-label text-label-md font-semibold text-white transition hover:bg-primary-hover disabled:opacity-60"
-                        >
-                            {busy ? 'Signing in…' : 'Login to Account'}
-                        </button>
+                        <Button type="submit" busy={busy} className="w-full">
+                            {busy ? 'Signing In' : 'Login to Account'}
+                        </Button>
                     </form>
                     <div className="my-4 flex items-center gap-3 font-label text-label-sm text-secondary-text">
                         <span className="h-px flex-1 bg-border-subtle" />
                         or
                         <span className="h-px flex-1 bg-border-subtle" />
                     </div>
-                    <button
-                        type="button"
+                    <Button
+                        variant="secondary"
                         onClick={async () => {
                             try {
                                 window.location.assign(
@@ -120,11 +104,11 @@ export function LoginForm() {
                                 setError(errorMessage(cause, 'Google sign-in is not available.'));
                             }
                         }}
-                        className="flex h-10 w-full items-center justify-center gap-2 rounded-btn border border-border-subtle font-label text-label-md text-primary-text hover:bg-main-background"
+                        className="w-full"
                     >
                         <FcGoogle aria-hidden="true" className="size-4" />Continue with Google
-                    </button>
-                    <p className="mt-5 text-center font-body text-label-md text-body-muted">
+                    </Button>
+                    <p className="mt-5 text-center text-body-md text-body-muted">
                         Don’t have an account?{' '}
                         <Link
                             href="/register"

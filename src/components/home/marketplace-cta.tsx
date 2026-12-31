@@ -1,34 +1,23 @@
-import Link from 'next/link';
-import { Icon } from '@/components/shared/icon';
+import { ButtonLink } from '@/components/ui/button';
 
 export function MarketplaceCta() {
     return (
-        <section className="bg-linear-to-r from-primary to-primary-hover py-2xl text-white lg:py-16">
+        <section className="border-t border-border-subtle bg-linear-to-br from-soft-peach via-soft-mint to-soft-peach py-2xl lg:py-section">
             <div className="mx-auto flex max-w-container-max flex-col items-center gap-lg px-lg text-center lg:px-xl">
-                <span className="flex size-12 items-center justify-center rounded-full border border-white/30 bg-white/10">
-                    <Icon name="sparkle" className="size-5" />
-                </span>
-                <h2 className="max-w-192 font-headline text-headline-md-mobile text-white lg:text-headline-md">
+                <h2 className="max-w-192 font-headline text-headline-lg-mobile text-primary-text lg:text-headline-lg">
                     Ready to Discover Your Next Great Find?
                 </h2>
-                <p className="max-w-168 font-body text-body-lg text-white/85">
+                <p className="max-w-xl text-body-lg text-body-muted">
                     Join a growing community of smart buyers and responsible sellers across
                     Bangladesh.
                 </p>
                 <div className="flex flex-wrap justify-center gap-md">
-                    <Link
-                        href="/explore"
-                        className="flex h-14 items-center justify-center gap-sm rounded-btn bg-white-surface px-xl font-label text-label-lg text-primary shadow-sm transition-colors hover:bg-soft-mint"
-                    >
+                    <ButtonLink href="/explore" size="lg">
                         Explore Marketplace
-                        <Icon name="arrow" className="size-4" />
-                    </Link>
-                    <Link
-                        href="/sell"
-                        className="flex h-14 items-center justify-center rounded-btn border border-white/60 px-xl font-label text-label-lg text-white transition-colors hover:bg-white/10"
-                    >
+                    </ButtonLink>
+                    <ButtonLink href="/sell" size="lg" variant="secondary">
                         Become a Seller
-                    </Link>
+                    </ButtonLink>
                 </div>
             </div>
         </section>

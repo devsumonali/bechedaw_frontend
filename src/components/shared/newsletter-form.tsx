@@ -20,7 +20,7 @@ export function NewsletterForm() {
     return (
         <form
             onSubmit={submit}
-            className="flex items-center rounded-btn border border-border-subtle bg-main-background p-1 focus-within:border-primary"
+            className="flex items-center rounded-btn border border-border-subtle bg-main-background p-1"
         >
             <input
                 name="email"

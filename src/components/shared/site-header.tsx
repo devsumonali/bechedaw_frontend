@@ -46,10 +46,10 @@ function AccountMenu({ user, logout }: { user: SessionUser; logout: () => Promis
                 aria-expanded={isOpen}
                 aria-label="Account menu"
                 onClick={() => setOpen(!isOpen)}
-                className="flex items-center gap-1.5 rounded-full border border-border-subtle bg-white-surface p-0.5 pr-2.5 transition-colors hover:border-primary"
+                className="flex items-center gap-1.5 rounded-full border border-border-subtle bg-white-surface p-0.5 transition-colors sm:pr-2.5 hover:border-primary"
             >
                 <Avatar name={user.name} image={user.image} className="size-9 text-label-md" />
-                <Icon name="down" className="size-4 text-body-muted" />
+                <Icon name="down" className="size-4 text-body-muted max-sm:hidden" />
             </button>
             {isOpen && (
                 <div className="absolute right-0 top-12 z-50 w-64 rounded-card border border-border-subtle bg-white-surface p-2 shadow-[0_24px_60px_rgba(41,60,53,0.16)]">
@@ -93,7 +93,7 @@ function SearchBar({ onDone, className = '' }: { onDone?: () => void; className?
         <form
             role="search"
             onSubmit={submit}
-            className={`flex h-11 items-center rounded-btn border border-border-subtle bg-main-background pl-4 pr-1 transition-colors focus-within:border-primary focus-within:bg-white-surface ${className}`}
+            className={`flex h-11 items-center rounded-btn border border-border-subtle bg-main-background pl-4 pr-1 transition-colors ${className}`}
         >
             <input
                 name="q"
@@ -123,8 +123,8 @@ export function SiteHeader() {
         `rounded-btn px-3 py-2 font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ${isCurrent(href) ? 'bg-soft-mint text-primary-hover' : 'text-primary-text hover:bg-light-green-surface hover:text-primary'}`;
     return (
         <header className="sticky top-0 z-50 border-b border-border-subtle bg-white-surface shadow-[0_4px_20px_rgba(41,60,53,0.03)]">
-            <div className="mx-auto flex h-20 max-w-container-max items-center gap-md px-lg xl:px-xl">
-                <Logo />
+            <div className="mx-auto flex h-20 max-w-container-max items-center gap-sm px-md sm:gap-md sm:px-lg xl:px-xl">
+                <Logo isCompact={Boolean(user)} />
                 <nav aria-label="Primary" className="hidden items-center xl:flex">
                     {mainLinks.map(([label, href]) => (
                         <Link
@@ -148,13 +148,13 @@ export function SiteHeader() {
                         <span aria-hidden="true" className="d-skeleton h-10 w-24 rounded-btn bg-soft-mint" />
                     ) : (
                         <>
-                            <ButtonLink href="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">
+                            <ButtonLink href="/login" variant="ghost" size="sm" className="max-sm:hidden">
                                 Login
                             </ButtonLink>
-                            <ButtonLink href="/register" variant="secondary" size="sm" className="hidden sm:inline-flex">
+                            <ButtonLink href="/register" variant="secondary" size="sm" className="max-sm:hidden">
                                 Register
                             </ButtonLink>
-                            <ButtonLink href="/sell" size="sm" className="hidden lg:inline-flex">
+                            <ButtonLink href="/sell" size="sm" className="max-lg:hidden">
                                 Start Selling
                             </ButtonLink>
                         </>
@@ -174,7 +174,7 @@ export function SiteHeader() {
             {isOpen && (
                 <div
                     id="mobile-menu"
-                    className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-border-subtle bg-white-surface px-lg py-lg xl:hidden"
+                    className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-border-subtle bg-white-surface px-md py-lg sm:px-lg xl:hidden"
                 >
                     <SearchBar className="mb-md md:hidden" onDone={() => setOpen(false)} />
                     <nav aria-label="Mobile" className="flex flex-col gap-1">
