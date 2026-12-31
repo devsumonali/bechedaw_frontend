@@ -4,8 +4,8 @@ Bechedaw is a marketplace for buying and selling second-hand goods in Bangladesh
 
 The API lives in the [bechedaw_backend](https://github.com/devsumonali/bechedaw_backend) repository.
 
-- **Live website:** _add the deployed URL here_
-- **Live API:** _add the deployed URL here_
+- **Live website:** https://bechedaw-frontend-three.vercel.app
+- **Live API:** https://bechedaw-backend-ochre.vercel.app
 
 ## Test accounts
 

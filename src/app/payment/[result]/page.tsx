@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import type { IconName } from '@/components/shared/icon';
 import { ButtonLink } from '@/components/ui/button';
 import { PaidSummary } from '@/screens/checkout/PaidSummary';
 import { MessageCard } from '@/screens/errors/MessageCard';
-
-export const metadata: Metadata = { title: 'Payment result' };
 
 type Result = { label: string; title: string; body: string; icon: IconName; tone: string };
 const good = 'bg-soft-mint text-primary';
@@ -62,10 +61,21 @@ const results: Record<string, Result> = {
     },
 };
 
-export default async function CheckoutResult({ searchParams }: PageProps<'/checkout/result'>) {
-    const { status, order } = await searchParams;
-    const outcome = String(status);
-    const result = results[outcome] ?? results.invalid;
+export async function generateMetadata({
+    params,
+}: PageProps<'/payment/[result]'>): Promise<Metadata> {
+    const { result } = await params;
+    return { title: Object.hasOwn(results, result) ? results[result].label : 'Payment result' };
+}
+
+/** /payment/success, /payment/fail, /payment/cancel, and the rarer results listed above. */
+export default async function PaymentResult({
+    params,
+    searchParams,
+}: PageProps<'/payment/[result]'>) {
+    const [{ result: outcome }, { order }] = await Promise.all([params, searchParams]);
+    if (!Object.hasOwn(results, outcome)) notFound();
+    const result = results[outcome];
     const orderId = typeof order === 'string' ? order : '';
     const canRetry = ['fail', 'cancel'].includes(outcome);
     return (

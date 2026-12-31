@@ -189,23 +189,29 @@ export function RegisterForm({ defaultRole }: { defaultRole: 'buyer' | 'seller' 
                                 {error}
                             </p>
                         )}
-                        <div className="mt-4 flex flex-wrap gap-2">
-                            <Button type="submit" size="lg" busy={busy} className="flex-1">
-                                {busy ? 'Creating Account' : 'Create Account'}
-                            </Button>
-                            {/* A Google account always starts as a buyer. */}
-                            {role === 'buyer' && (
+                        <Button type="submit" size="lg" busy={busy} className="mt-4 w-full">
+                            {busy ? 'Creating Account' : 'Create Account'}
+                        </Button>
+                        {/* A Google account always starts as a buyer. */}
+                        {role === 'buyer' && (
+                            <>
+                                <div className="my-3 flex items-center gap-3 font-label text-label-sm text-secondary-text">
+                                    <span className="h-px flex-1 bg-border-subtle" />
+                                    or
+                                    <span className="h-px flex-1 bg-border-subtle" />
+                                </div>
                                 <Button
                                     variant="secondary"
                                     size="lg"
                                     disabled={busy}
                                     onClick={() => void continueWithGoogle()}
+                                    className="w-full"
                                 >
                                     <FcGoogle aria-hidden="true" className="size-4" />
-                                    Google
+                                    Sign in with Google
                                 </Button>
-                            )}
-                        </div>
+                            </>
+                        )}
                     </form>
                     <p className="mt-4 text-center text-body-md text-body-muted">
                         Already have an account?{' '}
